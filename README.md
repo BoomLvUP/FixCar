@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FixCar (FixCarNearMe) 🚗🔧
 
-## Getting Started
+เว็บแอปพลิเคชันค้นหาอู่ซ่อมรถ วิเคราะห์อาการรถเสียเบื้องต้นด้วย AI และช่วยเหลือฉุกเฉิน 24 ชั่วโมง (พื้นที่นำร่องรอบ ม.อุบลราชธานี – อ.วารินชำราบ จ.อุบลราชธานี)
 
-First, run the development server:
+> **1145 102 Software Engineering — Senior / Mini Project**  
+> **ผู้พัฒนา:** นาย ธนากร ไชยรัตน์ (67114540244)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ✨ ฟีเจอร์หลัก (Key Features)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 1. ระบบแบ่งสิทธิ์ผู้ใช้งาน 3 บทบาท (3-Role RBAC)
+- **ผู้ใช้ทั่วไป (`/` — User):** ค้นหาอู่ใกล้ตัวด้วย GPS, กรองหมวดหมู่งานซ่อม/ร้านเปิด 24 ชม., นำทางตามถนนจริงและเดินเท้าข้ามสะพานลอย, กดโทรฉุกเฉิน SOS, เปรียบเทียบราคาจริงรายอู่, บันทึกประวัติซ่อมรถ, เขียนรีวิว และแจ้งข้อมูลร้านไม่ตรง/ปิดกิจการ
+- **เจ้าของอู่ (`/owner` — Shop Owner):** พอร์ทัลจัดการร้านของตนเอง ลงทะเบียนเพิ่มอู่ใหม่ด้วยลิงก์ Google Maps หรือ GPS, แก้ไขเวลาเปิด-ปิด/เบอร์โทร/อัปโหลดรูปหน้าร้าน, จัดการตารางราคาค่าซ่อมของร้านตนเอง, ตอบกลับรีวิวลูกค้า และส่งคำขอตรวจสอบใหม่
+- **ผู้ดูแลระบบ (`/admin` — Admin Panel):** คิวตรวจสอบและอนุมัติ/ปฏิเสธอู่ใหม่ที่เจ้าของอู่ส่งเข้ามา, แก้ไข/ปิดถาวร/ลบอู่ที่ปิดกิจการ, ลบรีวิวที่ไม่เหมาะสม, จัดการรายงานแจ้งปัญหาจากผู้ใช้ และบันทึกประวัติการทำงาน (Audit Log)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 2. แผนที่ & ระบบนำทางอัจฉริยะ
+- แผนที่ Responsive เต็มจอด้วย **Leaflet + OpenStreetMap** พร้อมฐานข้อมูลอู่ซ่อมรถจริง 37 แห่งรอบ ม.อุบลฯ–วารินชำราบ
+- **โหมดรถยนต์/มอเตอร์ไซค์:** คำนวณเส้นทางตามถนนจริงด้วย **OSRM Driving API**
+- **โหมดเดินเท้า (Walking):** ใช้กราฟทางเดินเท้าจริง (`routed-foot`) พร้อมเส้นทางลัด **สะพานลอยหน้า ม.อุบลฯ** ข้ามถนนสถลมาร์ค 4 เลน
 
-## Learn More
+### 3. ช่าง AI วิเคราะห์อาการเสียพร้อมระบบสำรอง 3 ชั้น (3-Tier AI Failover)
+- **Tier 1:** Server-side Symptom Response Cache ลดการเรียก API ซ้ำซ้อน
+- **Tier 2:** Multi-Model Failover (`Gemini 2.5 Flash` ➔ `Gemini 2.5 Flash-Lite` ➔ `Gemini 2.0 Flash` ➔ Groq Backup) สลับอัตโนมัติเมื่อติด `429 Quota Exceeded`
+- **Tier 3:** Local Automotive Expert Rule Engine ทำงานได้ต่อเนื่องแม้ออฟไลน์หรือโควตาเต็ม
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🛠️ เทคโนโลยีที่ใช้ (Tech Stack)
+- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide Icons, Vaul Drawer
+- **Map & Routing:** React-Leaflet, OSRM Driving & Pedestrian Routing (`routed-foot`), Open-Meteo Weather API, Nominatim Reverse Geocoding
+- **Backend & Database:** Next.js Route Handlers, Supabase (PostgreSQL + PostGIS + Auth + RLS)
+- **AI Engine:** Google Gemini API + Multi-Model Failover & Local Expert Rule Engine
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🚀 วิธีติดตั้งและรันโปรเจกต์ในเครื่อง (Local Setup)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **ติดตั้ง Dependencies:**
+   ```bash
+   npm install
+   ```
+2. **ตั้งค่าตัวแปรสภาพแวดล้อม** สร้างไฟล์ `.env.local` ที่รูทโปรเจกต์:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+   GEMINI_API_KEY=your_google_gemini_api_key
+   ```
+   *(สามารถนำไฟล์ SQL [FULL_SETUP_SUPABASE.sql](./FULL_SETUP_SUPABASE.sql) และ [SUPABASE_RBAC_MIGRATION.sql](./SUPABASE_RBAC_MIGRATION.sql) ไปรันใน Supabase SQL Editor เพื่อสร้างตารางและ PostGIS ได้ทันที)*
+3. **รันโหมดพัฒนา:**
+   ```bash
+   npm run dev
+   ```
+   เปิดใช้งานได้ที่ `http://localhost:3000`
