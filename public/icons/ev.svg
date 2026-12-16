@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <!-- Background 3D Radial Sphere -->
+    <radialGradient id="evBase" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="45%" stop-color="#10b981"/>
+      <stop offset="80%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </radialGradient>
+
+    <!-- Outer Rim Bezel -->
+    <linearGradient id="evRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#10b981" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#064e3b" stop-opacity="0.85"/>
+    </linearGradient>
+
+    <!-- EV Charger Gun Body Gradient (Matte White / High-tech Ceramic) -->
+    <linearGradient id="gunBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#f1f5f9"/>
+      <stop offset="80%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+
+    <!-- Gun Handle Grip Accent -->
+    <linearGradient id="gunGrip" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="60%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+
+    <!-- Neon Glow Cyan & Green -->
+    <linearGradient id="evNeon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#67e8f9"/>
+      <stop offset="80%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="shadow3d" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#022c22" flood-opacity="0.6"/>
+    </filter>
+
+    <filter id="gunShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+
+    <!-- Upper Gloss -->
+    <linearGradient id="glassGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base 3D Sphere -->
+  <circle cx="64" cy="64" r="56" fill="url(#evBase)" filter="url(#shadow3d)"/>
+  <circle cx="64" cy="64" r="55" fill="none" stroke="url(#evRim)" stroke-width="2.5"/>
+  <circle cx="64" cy="64" r="50" fill="none" stroke="#000000" stroke-opacity="0.2" stroke-width="1.5"/>
+
+  <!-- Energy Pulse Circular Waves in Background -->
+  <g fill="none" stroke="#6ee7b7" stroke-linecap="round" opacity="0.4">
+    <circle cx="64" cy="64" r="42" stroke-width="1.5" stroke-dasharray="8 6"/>
+    <circle cx="64" cy="64" r="33" stroke-width="1" stroke-dasharray="5 5"/>
+  </g>
+
+  <!-- 3D Heavy-Duty EV Charging Gun & Cable -->
+  <g filter="url(#gunShadow)">
+    <!-- Flexible Heavy Power Cable -->
+    <path d="M30 88 C20 80 18 56 34 46 C42 40 46 44 48 48" fill="none" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M30 88 C20 80 18 56 34 46 C42 40 46 44 48 48" fill="none" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M30 88 C20 80 18 56 34 46 C42 40 46 44 48 48" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+
+    <!-- Charging Gun Body & Grip -->
+    <g transform="translate(5, -2)">
+      <!-- Gun Handle -->
+      <path d="M42 54 L32 80 C31 83 33 86 36 86 L44 86 C47 86 49 84 51 81 L59 58 Z" fill="url(#gunGrip)"/>
+      <rect x="36" y="62" width="14" height="2" rx="1" fill="#475569"/>
+      <rect x="34" y="68" width="13" height="2" rx="1" fill="#475569"/>
+      <rect x="33" y="74" width="11" height="2" rx="1" fill="#475569"/>
+
+      <!-- Gun Main Head Housing -->
+      <path d="M40 50 C40 43 45 37 54 35 L76 35 C82 35 88 40 88 47 L88 56 C88 62 82 67 76 67 L56 67 C48 67 40 60 40 50 Z" fill="url(#gunBody)"/>
+      <!-- Top Specular Shimmer on Body -->
+      <path d="M50 38 L76 38 C80 38 84 41 85 45" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- Gun Trigger Guard -->
+      <path d="M48 58 C45 64 52 68 56 66" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+
+      <!-- Nozzle Plug Collar -->
+      <rect x="85" y="42" width="10" height="18" rx="3" fill="#1e293b"/>
+      <rect x="91" y="44" width="6" height="14" rx="2" fill="url(#evNeon)"/>
+
+      <!-- Connector Pin Prongs -->
+      <rect x="96" y="47" width="5" height="3" rx="1" fill="#fde047"/>
+      <rect x="96" y="53" width="5" height="3" rx="1" fill="#fde047"/>
+
+      <!-- Glowing Status LED Ring on Side of Charger -->
+      <circle cx="64" cy="51" r="8" fill="#0f172a"/>
+      <circle cx="64" cy="51" r="8" fill="none" stroke="#22d3ee" stroke-width="2" filter="url(#neonGlow)"/>
+      <circle cx="64" cy="51" r="4" fill="#a7f3d0"/>
+    </g>
+  </g>
+
+  <!-- Big 3D Neon Lightning Bolt with Electric Sparks -->
+  <g filter="url(#neonGlow)">
+    <!-- Electric Bolt -->
+    <path d="M72 40 L56 59 L66 59 L60 76 L80 55 L70 55 Z" fill="url(#evNeon)" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M71 43 L59 57 L67 57 L63 70 L76 56 L69 56 Z" fill="#ffffff" opacity="0.85"/>
+  </g>
+
+  <!-- Sparkle Flares -->
+  <g transform="translate(100, 42)">
+    <path d="M0 -5 Q0 0 5 0 Q0 0 0 5 Q0 0 -5 0 Q0 0 0 -5 Z" fill="#ffffff"/>
+  </g>
+  <g transform="translate(62, 32)">
+    <path d="M0 -3 Q0 0 3 0 Q0 0 0 3 Q0 0 -3 0 Q0 0 0 -3 Z" fill="#a7f3d0"/>
+  </g>
+
+  <!-- Upper Glassmorphism 3D Dome Gloss -->
+  <path d="M22 48 C26 28 42 16 64 16 C86 16 102 28 106 48 C86 36 42 36 22 48 Z" fill="url(#glassGloss)"/>
+</svg>

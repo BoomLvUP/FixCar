@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <!-- Background 3D Radial Sphere -->
+    <radialGradient id="tireBase" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="45%" stop-color="#e11d48"/>
+      <stop offset="80%" stop-color="#be123c"/>
+      <stop offset="100%" stop-color="#4c0519"/>
+    </radialGradient>
+
+    <!-- Outer Rim Bezel -->
+    <linearGradient id="tireRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fda4af" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#e11d48" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#881337" stop-opacity="0.85"/>
+    </linearGradient>
+
+    <!-- Rubber Tire 3D Gradients -->
+    <radialGradient id="rubberTire" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="60%" stop-color="#1e293b"/>
+      <stop offset="90%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+
+    <!-- Chrome Alloy Rim Spoke Gradient -->
+    <linearGradient id="rimAlloy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#cbd5e1"/>
+      <stop offset="70%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+
+    <linearGradient id="rimAlloyDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+
+    <!-- Brembo-style Red Caliper -->
+    <linearGradient id="caliper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4444"/>
+      <stop offset="50%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+
+    <filter id="shadow3d" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#4c0519" flood-opacity="0.6"/>
+    </filter>
+
+    <filter id="wheelShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+
+    <!-- Upper Gloss -->
+    <linearGradient id="glassGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base 3D Sphere -->
+  <circle cx="64" cy="64" r="56" fill="url(#tireBase)" filter="url(#shadow3d)"/>
+  <circle cx="64" cy="64" r="55" fill="none" stroke="url(#tireRim)" stroke-width="2.5"/>
+  <circle cx="64" cy="64" r="50" fill="none" stroke="#000000" stroke-opacity="0.2" stroke-width="1.5"/>
+
+  <!-- 3D Tire and Alloy Wheel Group -->
+  <g transform="translate(64, 64)" filter="url(#wheelShadow)">
+    <!-- Outer Rubber Tire -->
+    <circle cx="0" cy="0" r="41" fill="url(#rubberTire)"/>
+    <circle cx="0" cy="0" r="41" fill="none" stroke="#475569" stroke-width="1" opacity="0.4"/>
+
+    <!-- Radial Tread Grooves on Tire Edge -->
+    <g stroke="#090d16" stroke-width="2.5" stroke-linecap="round" opacity="0.8">
+      <line x1="0" y1="-41" x2="0" y2="-36"/>
+      <line x1="29" y1="-29" x2="25" y2="-25"/>
+      <line x1="41" y1="0" x2="36" y2="0"/>
+      <line x1="29" y1="29" x2="25" y2="25"/>
+      <line x1="0" y1="41" x2="0" y2="36"/>
+      <line x1="-29" y1="29" x2="-25" y2="25"/>
+      <line x1="-41" y1="0" x2="-36" y2="0"/>
+      <line x1="-29" y1="-29" x2="-25" y2="-25"/>
+      <!-- Intermediary treads -->
+      <line x1="16" y1="-38" x2="14" y2="-34"/>
+      <line x1="38" y1="-16" x2="34" y2="-14"/>
+      <line x1="38" y1="16" x2="34" y2="14"/>
+      <line x1="16" y1="38" x2="14" y2="34"/>
+      <line x1="-16" y1="38" x2="-14" y2="34"/>
+      <line x1="-38" y1="16" x2="-34" y2="14"/>
+      <line x1="-38" y1="-16" x2="-34" y2="-14"/>
+      <line x1="-16" y1="-38" x2="-14" y2="-34"/>
+    </g>
+
+    <!-- Specular Highlight Curve on Rubber -->
+    <path d="M-34 -15 C-36 -28 -24 -36 -10 -38" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+
+    <!-- Brake Disc Rotor with Drilled Holes -->
+    <circle cx="0" cy="0" r="30" fill="#475569"/>
+    <circle cx="0" cy="0" r="30" fill="none" stroke="#64748b" stroke-width="1"/>
+    <!-- Rotor Ventilated Holes -->
+    <g fill="#1e293b">
+      <circle cx="12" cy="12" r="1.2"/>
+      <circle cx="-12" cy="12" r="1.2"/>
+      <circle cx="12" cy="-12" r="1.2"/>
+      <circle cx="-12" cy="-12" r="1.2"/>
+      <circle cx="17" cy="0" r="1.2"/>
+      <circle cx="-17" cy="0" r="1.2"/>
+      <circle cx="0" cy="17" r="1.2"/>
+      <circle cx="0" cy="-17" r="1.2"/>
+    </g>
+
+    <!-- Red Racing Brake Caliper (Top Left) -->
+    <path d="M-22 -20 C-14 -28 -4 -30 2 -30 L2 -22 C-4 -22 -12 -20 -18 -14 Z" fill="url(#caliper)"/>
+    <path d="M-20 -18 C-14 -24 -6 -26 -1 -26" fill="none" stroke="#fca5a5" stroke-width="1" opacity="0.7"/>
+
+    <!-- Chrome Wheel Rim Outer Lip -->
+    <circle cx="0" cy="0" r="26" fill="none" stroke="url(#rimAlloy)" stroke-width="3"/>
+    <circle cx="0" cy="0" r="24.5" fill="#0f172a" opacity="0.8"/>
+
+    <!-- 5-Spoke 3D Chrome Sports Rim -->
+    <g>
+      <!-- Spoke 1 (Top) -->
+      <path d="M-4 -9 L-6 -23 L6 -23 L4 -9 Z" fill="url(#rimAlloy)"/>
+      <line x1="0" y1="-9" x2="0" y2="-23" stroke="#ffffff" stroke-width="1" opacity="0.8"/>
+      <!-- Spoke 2 (Top Right) -->
+      <g transform="rotate(72)">
+        <path d="M-4 -9 L-6 -23 L6 -23 L4 -9 Z" fill="url(#rimAlloy)"/>
+        <line x1="0" y1="-9" x2="0" y2="-23" stroke="#ffffff" stroke-width="1" opacity="0.8"/>
+      </g>
+      <!-- Spoke 3 (Bottom Right) -->
+      <g transform="rotate(144)">
+        <path d="M-4 -9 L-6 -23 L6 -23 L4 -9 Z" fill="url(#rimAlloy)"/>
+        <line x1="0" y1="-9" x2="0" y2="-23" stroke="#ffffff" stroke-width="1" opacity="0.8"/>
+      </g>
+      <!-- Spoke 4 (Bottom Left) -->
+      <g transform="rotate(216)">
+        <path d="M-4 -9 L-6 -23 L6 -23 L4 -9 Z" fill="url(#rimAlloy)"/>
+        <line x1="0" y1="-9" x2="0" y2="-23" stroke="#ffffff" stroke-width="1" opacity="0.8"/>
+      </g>
+      <!-- Spoke 5 (Top Left) -->
+      <g transform="rotate(288)">
+        <path d="M-4 -9 L-6 -23 L6 -23 L4 -9 Z" fill="url(#rimAlloy)"/>
+        <line x1="0" y1="-9" x2="0" y2="-23" stroke="#ffffff" stroke-width="1" opacity="0.8"/>
+      </g>
+    </g>
+
+    <!-- Center Hub & Lug Nuts -->
+    <circle cx="0" cy="0" r="9.5" fill="url(#rimAlloyDark)"/>
+    <circle cx="0" cy="0" r="9.5" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.9"/>
+    <!-- 5 Lug Nuts -->
+    <g fill="#ffffff">
+      <circle cx="0" cy="-5" r="1.3"/>
+      <circle cx="4.8" cy="-1.5" r="1.3"/>
+      <circle cx="3" cy="4" r="1.3"/>
+      <circle cx="-3" cy="4" r="1.3"/>
+      <circle cx="-4.8" cy="-1.5" r="1.3"/>
+    </g>
+    <!-- Center Emblem Cap -->
+    <circle cx="0" cy="0" r="4.2" fill="#be123c"/>
+    <circle cx="0" cy="0" r="4.2" fill="none" stroke="#fecdd3" stroke-width="0.8"/>
+  </g>
+
+  <!-- Sparkle Flare on Chrome Rim -->
+  <g transform="translate(86, 42)">
+    <path d="M0 -5 Q0 0 5 0 Q0 0 0 5 Q0 0 -5 0 Q0 0 0 -5 Z" fill="#ffffff"/>
+  </g>
+
+  <!-- Upper Glassmorphism 3D Dome Gloss -->
+  <path d="M22 48 C26 28 42 16 64 16 C86 16 102 28 106 48 C86 36 42 36 22 48 Z" fill="url(#glassGloss)"/>
+</svg>

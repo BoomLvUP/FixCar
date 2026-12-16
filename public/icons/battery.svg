@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <!-- Background 3D Radial Sphere -->
+    <radialGradient id="batBase" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="45%" stop-color="#f59e0b"/>
+      <stop offset="80%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </radialGradient>
+
+    <!-- Outer Rim Bezel -->
+    <linearGradient id="batRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#9a3412" stop-opacity="0.85"/>
+    </linearGradient>
+
+    <!-- 3D Battery Body Gradient -->
+    <linearGradient id="batBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="35%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+
+    <!-- Battery Top Cover Gradient -->
+    <linearGradient id="batTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="50%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+
+    <!-- Terminal Post Red (+) -->
+    <linearGradient id="termRed" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="50%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+
+    <!-- Terminal Post Blue (-) -->
+    <linearGradient id="termBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+
+    <!-- 3D Lightning Glow & Gradient -->
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#fef08a"/>
+      <stop offset="70%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+
+    <filter id="boltGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="shadow3d" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#451a03" flood-opacity="0.6"/>
+    </filter>
+
+    <filter id="boxShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+
+    <!-- Upper Gloss -->
+    <linearGradient id="glassGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base 3D Sphere -->
+  <circle cx="64" cy="64" r="56" fill="url(#batBase)" filter="url(#shadow3d)"/>
+  <circle cx="64" cy="64" r="55" fill="none" stroke="url(#batRim)" stroke-width="2.5"/>
+  <circle cx="64" cy="64" r="50" fill="none" stroke="#000000" stroke-opacity="0.2" stroke-width="1.5"/>
+
+  <!-- 3D Heavy Duty Car Battery Box -->
+  <g filter="url(#boxShadow)">
+    <!-- Terminals on Top -->
+    <!-- Positive (+) Terminal Post Left -->
+    <rect x="36" y="34" width="12" height="8" rx="2" fill="url(#termRed)"/>
+    <ellipse cx="42" cy="34" rx="6" ry="2.5" fill="#fca5a5"/>
+    <text x="42" y="41" font-size="7" font-weight="900" fill="#ffffff" text-anchor="middle" font-family="sans-serif">+</text>
+
+    <!-- Negative (-) Terminal Post Right -->
+    <rect x="80" y="34" width="12" height="8" rx="2" fill="url(#termBlue)"/>
+    <ellipse cx="86" cy="34" rx="6" ry="2.5" fill="#93c5fd"/>
+    <text x="86" y="40" font-size="7" font-weight="900" fill="#ffffff" text-anchor="middle" font-family="sans-serif">-</text>
+
+    <!-- Battery Top Cover Lid -->
+    <rect x="28" y="40" width="72" height="11" rx="3" fill="url(#batTop)"/>
+    <line x1="30" y1="41" x2="98" y2="41" stroke="#ffffff" stroke-width="1" stroke-opacity="0.4"/>
+
+    <!-- Battery Main Casing -->
+    <rect x="30" y="49" width="68" height="45" rx="4" fill="url(#batBody)"/>
+    <!-- Casing 3D side bevels -->
+    <rect x="30" y="49" width="4" height="45" rx="1" fill="#475569" opacity="0.6"/>
+    <rect x="94" y="49" width="4" height="45" rx="1" fill="#020617" opacity="0.6"/>
+
+    <!-- Battery Front Cell Ribs -->
+    <g opacity="0.25" stroke="#ffffff" stroke-width="1.5">
+      <line x1="44" y1="52" x2="44" y2="90"/>
+      <line x1="58" y1="52" x2="58" y2="90"/>
+      <line x1="70" y1="52" x2="70" y2="90"/>
+      <line x1="84" y1="52" x2="84" y2="90"/>
+    </g>
+
+    <!-- Battery Face Badge / Display Screen -->
+    <rect x="37" y="56" width="54" height="32" rx="3" fill="#090d16" stroke="#334155" stroke-width="1"/>
+  </g>
+
+  <!-- 3D Electric Energy Bolt with Neon Flare (Foreground) -->
+  <g filter="url(#boltGlow)">
+    <!-- Electric Bolt Shadow -->
+    <path d="M68 53 L50 72 L62 72 L56 91 L78 69 L65 69 Z" fill="#000000" opacity="0.4" transform="translate(1, 2)"/>
+    <!-- Glowing Golden Bolt -->
+    <path d="M68 52 L50 71 L62 71 L56 90 L78 68 L65 68 Z" fill="url(#boltGrad)" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+    <!-- Intense White Core -->
+    <path d="M66 55 L54 70 L63 70 L58 84 L73 69 L64 69 Z" fill="#ffffff" opacity="0.8"/>
+  </g>
+
+  <!-- Charge Power Level Dots (Green/Yellow/Red) -->
+  <g transform="translate(42, 83)">
+    <circle cx="0" cy="0" r="1.8" fill="#ef4444"/>
+    <circle cx="6" cy="0" r="1.8" fill="#f59e0b"/>
+    <circle cx="12" cy="0" r="1.8" fill="#10b981"/>
+    <circle cx="18" cy="0" r="1.8" fill="#10b981" filter="url(#boltGlow)"/>
+  </g>
+
+  <!-- Sparkle Flare on Top Post -->
+  <g transform="translate(42, 33)">
+    <path d="M0 -5 Q0 0 5 0 Q0 0 0 5 Q0 0 -5 0 Q0 0 0 -5 Z" fill="#ffffff"/>
+  </g>
+
+  <!-- Upper Glassmorphism 3D Dome Gloss -->
+  <path d="M22 48 C26 28 42 16 64 16 C86 16 102 28 106 48 C86 36 42 36 22 48 Z" fill="url(#glassGloss)"/>
+</svg>

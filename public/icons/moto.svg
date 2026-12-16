@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <!-- Background 3D Radial Sphere -->
+    <radialGradient id="motoBase" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="45%" stop-color="#7c3aed"/>
+      <stop offset="80%" stop-color="#581c87"/>
+      <stop offset="100%" stop-color="#2e1065"/>
+    </radialGradient>
+
+    <!-- Outer Rim Bezel -->
+    <linearGradient id="motoRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e9d5ff" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.85"/>
+    </linearGradient>
+
+    <!-- 3D Motorcycle Body Fairing (Glossy Racing Purple / Indigo) -->
+    <linearGradient id="bikeFairing" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#818cf8"/>
+      <stop offset="70%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+
+    <!-- Motorcycle Windshield / Visor (Cyan Tinted Glass) -->
+    <linearGradient id="bikeGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#0284c7" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#0369a1" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <!-- LED Headlight Glowing Beam -->
+    <linearGradient id="headlightBeam" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="shadow3d" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#2e1065" flood-opacity="0.6"/>
+    </filter>
+
+    <filter id="bikeShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+
+    <!-- Upper Gloss -->
+    <linearGradient id="glassGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base 3D Sphere -->
+  <circle cx="64" cy="64" r="56" fill="url(#motoBase)" filter="url(#shadow3d)"/>
+  <circle cx="64" cy="64" r="55" fill="none" stroke="url(#motoRim)" stroke-width="2.5"/>
+  <circle cx="64" cy="64" r="50" fill="none" stroke="#000000" stroke-opacity="0.2" stroke-width="1.5"/>
+
+  <!-- 3D Motorcycle Front Silhouette & Details -->
+  <g filter="url(#bikeShadow)">
+    <!-- Front Tire (Bottom Center) -->
+    <rect x="56" y="82" width="16" height="18" rx="7" fill="#0f172a"/>
+    <line x1="64" y1="82" x2="64" y2="100" stroke="#334155" stroke-width="2"/>
+
+    <!-- Front Suspension Forks (Chrome / Gold) -->
+    <rect x="51" y="72" width="5" height="16" rx="2" fill="#e2e8f0"/>
+    <rect x="72" y="72" width="5" height="16" rx="2" fill="#e2e8f0"/>
+
+    <!-- Front Mudguard / Fender -->
+    <path d="M48 76 C48 71 55 69 64 69 C73 69 80 71 80 76 L76 79 C72 75 56 75 52 79 Z" fill="#312e81"/>
+
+    <!-- Handlebars and Side Mirrors -->
+    <!-- Left Mirror -->
+    <line x1="44" y1="46" x2="33" y2="35" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="30" cy="33" rx="7" ry="4.5" transform="rotate(-20 30 33)" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.2"/>
+    <ellipse cx="30" cy="33" rx="5" ry="3" transform="rotate(-20 30 33)" fill="#38bdf8" opacity="0.8"/>
+
+    <!-- Right Mirror -->
+    <line x1="84" y1="46" x2="95" y2="35" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="98" cy="33" rx="7" ry="4.5" transform="rotate(20 98 33)" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.2"/>
+    <ellipse cx="98" cy="33" rx="5" ry="3" transform="rotate(20 98 33)" fill="#38bdf8" opacity="0.8"/>
+
+    <!-- Handlebars Bar -->
+    <path d="M28 50 L42 46 L86 46 L100 50" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+    <!-- Grips -->
+    <rect x="25" y="47" width="9" height="5" rx="2" fill="#0f172a"/>
+    <rect x="94" y="47" width="9" height="5" rx="2" fill="#0f172a"/>
+
+    <!-- Aerodynamic Windshield -->
+    <path d="M52 46 C52 32 57 26 64 26 C71 26 76 32 76 46 Z" fill="url(#bikeGlass)"/>
+    <path d="M55 42 C56 34 60 30 64 29" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.75"/>
+
+    <!-- Main Front Fairing Cowl -->
+    <path d="M40 48 L46 68 L64 74 L82 68 L88 48 C76 52 52 52 40 48 Z" fill="url(#bikeFairing)"/>
+    <path d="M44 50 L48 66 L64 71 L80 66 L84 50" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.5"/>
+
+    <!-- Twin Sharp LED Headlights (V-Shape Racing Look) -->
+    <g filter="url(#neonGlow)">
+      <!-- Left Light -->
+      <path d="M49 55 L58 56 L62 61 L51 61 Z" fill="url(#headlightBeam)"/>
+      <!-- Right Light -->
+      <path d="M79 55 L70 56 L66 61 L77 61 Z" fill="url(#headlightBeam)"/>
+      <!-- Center LED Pilot Light -->
+      <polygon points="64,53 66,57 62,57" fill="#ffffff"/>
+    </g>
+  </g>
+
+  <!-- Speed Energy Streaks in Background -->
+  <g stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.4">
+    <line x1="18" y1="64" x2="26" y2="64"/>
+    <line x1="20" y1="72" x2="30" y2="72"/>
+    <line x1="102" y1="64" x2="110" y2="64"/>
+    <line x1="98" y1="72" x2="108" y2="72"/>
+  </g>
+
+  <!-- Sparkle Flares -->
+  <g transform="translate(64, 56)">
+    <path d="M0 -4 Q0 0 4 0 Q0 0 0 4 Q0 0 -4 0 Q0 0 0 -4 Z" fill="#ffffff"/>
+  </g>
+
+  <!-- Upper Glassmorphism 3D Dome Gloss -->
+  <path d="M22 48 C26 28 42 16 64 16 C86 16 102 28 106 48 C86 36 42 36 22 48 Z" fill="url(#glassGloss)"/>
+</svg>

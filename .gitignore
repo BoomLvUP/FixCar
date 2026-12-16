@@ -32,6 +32,23 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+supa.txt
+
+# coursework docs, slides & temporary scrape artifacts (keep repo strictly project code)
+/1145102_Software_Engineering/
+/.agents/
+/.vscode/
+.cursorrules
+/CANVA_*
+/LAB2_*
+/PROJECT_*
+/*.xlsx
+/*.pptx
+/*.docx
+/*.pdf
+/scraped_*.json
+/shop_status_check.json
+/scripts/
 
 # vercel
 .vercel
