@@ -261,10 +261,10 @@ export default function AdminPanelPage() {
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/"
-              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 transition"
+              className="px-3 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-black flex items-center gap-1.5 transition shadow-xs"
             >
               <ArrowLeft size={14} />
-              <span className="hidden sm:inline">ดูหน้าแผนที่ผู้ใช้</span>
+              <span>หน้าแผนที่หลัก</span>
             </Link>
             <button
               type="button"

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Drawer } from "vaul";
 import {
   Lock,
@@ -73,7 +73,7 @@ function saveRegisteredAccount(acc: LocalAccountRecord) {
 }
 
 export default function AuthModal() {
-  const router = useRouter();
+  const pathname = usePathname();
   const { isAuthModalOpen, closeAuthModal, authModalReason, preferredAuthRole, loginLocally } = useAuth();
   const [tab, setTab] = useState<"signin" | "signup">("signin");
   const [selectedRole, setSelectedRole] = useState<UserRole>("user");
@@ -98,11 +98,10 @@ export default function AuthModal() {
     setSuccessMsg(msg);
     setTimeout(() => {
       closeAuthModal();
-      if (role === "shop_owner") {
-        router.push("/owner");
-      } else if (role === "admin") {
-        router.push("/admin");
-      }
+      // ไม่บังคับเด้งออกจากหน้าแผนที่หลัก (/) เพื่อให้เจ้าของอู่และ Admin ใช้งานหน้าหลักได้ตามปกติ
+      // และสามารถกดปุ่มลัด "จัดการอู่" / "Admin Panel" ด้านบนเพื่อสลับหน้าได้ตลอดเวลา
+      void role;
+      void pathname;
     }, 550);
   };
 
@@ -223,10 +222,10 @@ export default function AuthModal() {
   const handleQuickRoleLogin = (role: UserRole) => {
     if (role === "shop_owner") {
       loginLocally(DEFAULT_DEMO_OWNER_EMAIL, "ช่างต้น (เจ้าของอู่)", "shop_owner");
-      finishLoginRedirect("shop_owner", "เข้าสู่ระบบเจ้าของอู่สำเร็จ! กำลังเปิด Dashboard...");
+      finishLoginRedirect("shop_owner", "เข้าสู่ระบบเจ้าของอู่สำเร็จ!");
     } else if (role === "admin") {
       loginLocally("admin@fixcar.local", "ผู้ดูแลระบบ FixCar", "admin");
-      finishLoginRedirect("admin", "เข้าสู่ระบบ Admin สำเร็จ! กำลังเปิด Admin Panel...");
+      finishLoginRedirect("admin", "เข้าสู่ระบบ Admin สำเร็จ!");
     } else {
       loginLocally("user@fixcar.local", "น้องภูมิ (ผู้ใช้ทั่วไป)", "user");
       finishLoginRedirect("user", "เข้าสู่ระบบผู้ใช้ทั่วไปสำเร็จ!");

@@ -626,26 +626,26 @@ export default function HomePage() {
                   <Mic size={17} className="animate-pulse" />
                 </button>
 
-                {/* Role Portal Shortcut for Shop Owner / Admin */}
+                {/* Role Portal Shortcut for Shop Owner / Admin (แสดงชัดเจนทั้งมือถือและเดสก์ท็อป) */}
                 {user && role === "shop_owner" && (
                   <Link
                     href="/owner"
-                    className="px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 flex items-center gap-1 text-[11px] font-black shrink-0 transition"
-                    title="เปิดหน้าจัดการร้านสำหรับเจ้าของอู่"
+                    className="px-2.5 py-1 rounded-full bg-amber-500 hover:bg-amber-600 text-white flex items-center gap-1 text-[11px] font-black shrink-0 shadow-xs active:scale-95 transition"
+                    title="เปิดหน้าจัดการร้านสำหรับเจ้าของอู่ (/owner)"
                   >
                     <Wrench size={12} />
-                    <span className="hidden sm:inline">จัดการอู่</span>
+                    <span>จัดการอู่</span>
                   </Link>
                 )}
 
                 {user && role === "admin" && (
                   <Link
                     href="/admin"
-                    className="px-2.5 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 flex items-center gap-1 text-[11px] font-black shrink-0 transition"
-                    title="เปิดหน้าผู้ดูแลระบบ Admin Panel"
+                    className="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 text-[11px] font-black shrink-0 shadow-xs active:scale-95 transition"
+                    title="เปิดหน้าผู้ดูแลระบบ (/admin)"
                   >
                     <Shield size={12} />
-                    <span className="hidden sm:inline">Admin</span>
+                    <span>Admin Panel</span>
                   </Link>
                 )}
 

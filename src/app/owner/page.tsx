@@ -402,10 +402,10 @@ export default function ShopOwnerDashboardPage() {
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/"
-              className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition"
+              className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1a73e8] border border-blue-200 text-xs font-black flex items-center gap-1.5 transition"
             >
               <ArrowLeft size={14} />
-              <span className="hidden sm:inline">หน้าแผนที่ผู้ใช้</span>
+              <span>หน้าแผนที่หลัก</span>
             </Link>
             <button
               type="button"
