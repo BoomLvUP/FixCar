@@ -52,3 +52,13 @@
    npm run dev
    ```
    เปิดใช้งานได้ที่ `http://localhost:3000`
+
+---
+
+## 🔐 บัญชีทดสอบครบทั้ง 3 บทบาท (Demo Accounts)
+
+| บทบาท (Role) | หน้าใช้งานหลัก | อีเมล (Email) | รหัสผ่าน (Password) |
+| :--- | :---: | :--- | :--- |
+| **ผู้ใช้ทั่วไป (User)** | `/` | `user@fixcar.local` | `user1234` |
+| **เจ้าของอู่ (Shop Owner)** | `/owner` | `owner@fixcar.local` | `owner1234` |
+| **ผู้ดูแลระบบ (Admin)** | `/admin` | `admin@fixcar.local` | `admin1234` |

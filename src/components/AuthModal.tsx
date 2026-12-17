@@ -20,6 +20,58 @@ import { supabase } from "@/lib/supabase";
 import { useAuth, UserRole } from "@/lib/authContext";
 import { DEFAULT_DEMO_OWNER_EMAIL } from "@/lib/shopStore";
 
+export interface LocalAccountRecord {
+  email: string;
+  password: string;
+  fullName: string;
+  role: UserRole;
+}
+
+const REGISTERED_ACCOUNTS_KEY = "fixcar_registered_accounts_v1";
+
+export const BUILTIN_ACCOUNTS: LocalAccountRecord[] = [
+  {
+    email: "user@fixcar.local",
+    password: "user1234",
+    fullName: "น้องภูมิ (ผู้ใช้ทั่วไป)",
+    role: "user",
+  },
+  {
+    email: DEFAULT_DEMO_OWNER_EMAIL, // owner@fixcar.local
+    password: "owner1234",
+    fullName: "ช่างต้น (เจ้าของอู่)",
+    role: "shop_owner",
+  },
+  {
+    email: "admin@fixcar.local",
+    password: "admin1234",
+    fullName: "ผู้ดูแลระบบ FixCar",
+    role: "admin",
+  },
+];
+
+function getRegisteredAccounts(): LocalAccountRecord[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(REGISTERED_ACCOUNTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRegisteredAccount(acc: LocalAccountRecord) {
+  if (typeof window === "undefined") return;
+  try {
+    const existing = getRegisteredAccounts().filter(
+      (a) => a.email.toLowerCase() !== acc.email.toLowerCase()
+    );
+    localStorage.setItem(REGISTERED_ACCOUNTS_KEY, JSON.stringify([acc, ...existing]));
+  } catch {}
+}
+
 export default function AuthModal() {
   const router = useRouter();
   const { isAuthModalOpen, closeAuthModal, authModalReason, preferredAuthRole, loginLocally } = useAuth();
@@ -65,26 +117,39 @@ export default function AuthModal() {
     setErrorMsg("");
     setSuccessMsg("");
 
+    const cleanEmail = email.trim().toLowerCase();
+    const allLocalAccounts = [...getRegisteredAccounts(), ...BUILTIN_ACCOUNTS];
+
     try {
       if (tab === "signin") {
+        // 1. ตรวจสอบบัญชีมาตรฐาน 3 บทบาท (User / Owner / Admin) และบัญชีที่สมัครไว้ในระบบก่อน
+        const matchedAccount = allLocalAccounts.find(
+          (a) => a.email.toLowerCase() === cleanEmail
+        );
+        if (matchedAccount) {
+          if (matchedAccount.password !== password) {
+            setErrorMsg("รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง");
+            return;
+          }
+          loginLocally(matchedAccount.email, matchedAccount.fullName, matchedAccount.role);
+          finishLoginRedirect(matchedAccount.role, `เข้าสู่ระบบ (${matchedAccount.fullName}) สำเร็จ!`);
+          return;
+        }
+
+        // 2. หากไม่พบในบัญชีในเครื่อง ให้ตรวจสอบผ่าน Supabase Auth
         const timeoutPromise = new Promise<{ data: any; error: any }>((_, reject) =>
           setTimeout(() => reject(new Error("NETWORK_TIMEOUT")), 3000)
         );
         const signInPromise = supabase.auth.signInWithPassword({
-          email: email.trim(),
+          email: cleanEmail,
           password,
         });
 
         try {
           const { data, error } = await Promise.race([signInPromise, timeoutPromise]);
           if (error) {
-            if (error.code === "email_not_confirmed" || error.message?.toLowerCase().includes("confirm")) {
-              loginLocally(email, email.split("@")[0], selectedRole);
-              finishLoginRedirect(selectedRole, "เข้าสู่ระบบสำเร็จ!");
-              return;
-            }
             if (error.code === "invalid_credentials" || error.message?.toLowerCase().includes("invalid")) {
-              throw new Error("อีเมลหรือรหัสผ่านไม่ตรงกับในระบบ (สามารถกดปุ่มเข้าสู่ระบบด่วนตามบทบาทด้านล่างได้ทันที)");
+              throw new Error("ไม่พบบัญชีนี้หรือรหัสผ่านไม่ถูกต้อง กรุณาสมัครสมาชิกหรือใช้บัญชีทดสอบทั้ง 3 บทบาทด้านล่าง");
             }
             throw error;
           }
@@ -92,8 +157,8 @@ export default function AuthModal() {
             (data?.user?.user_metadata?.role as UserRole) || selectedRole;
           if (data?.user) {
             loginLocally(
-              data.user.email || email,
-              data.user.user_metadata?.full_name || email.split("@")[0],
+              data.user.email || cleanEmail,
+              data.user.user_metadata?.full_name || cleanEmail.split("@")[0],
               resolvedRole
             );
           }
@@ -101,27 +166,39 @@ export default function AuthModal() {
         } catch (subErr: any) {
           if (
             subErr.message === "NETWORK_TIMEOUT" ||
-            subErr.code === "email_not_confirmed" ||
-            subErr.message?.toLowerCase().includes("confirm") ||
             subErr.message?.toLowerCase().includes("fetch")
           ) {
-            loginLocally(email, email.split("@")[0], selectedRole);
-            finishLoginRedirect(selectedRole, "เข้าสู่ระบบสำเร็จ!");
+            setErrorMsg(
+              "ไม่พบบัญชีนี้ในระบบ (กรุณาสมัครสมาชิกใหม่ หรือใช้บัญชีทดสอบ user@fixcar.local / owner@fixcar.local / admin@fixcar.local)"
+            );
             return;
           }
           throw subErr;
         }
       } else {
-        // Tab signup
+        // Tab signup (สมัครสมาชิกใหม่ + บันทึกรหัสผ่านจริง)
+        if (allLocalAccounts.some((a) => a.email.toLowerCase() === cleanEmail)) {
+          setErrorMsg("อีเมลนี้ถูกใช้งานแล้ว กรุณาสลับไปหน้า 'เข้าสู่ระบบ'");
+          return;
+        }
+
+        const displayName = fullName.trim() || cleanEmail.split("@")[0];
+        saveRegisteredAccount({
+          email: cleanEmail,
+          password,
+          fullName: displayName,
+          role: selectedRole,
+        });
+
         const timeoutPromise = new Promise<{ data: any; error: any }>((_, reject) =>
           setTimeout(() => reject(new Error("NETWORK_TIMEOUT")), 3000)
         );
         const signUpPromise = supabase.auth.signUp({
-          email: email.trim(),
+          email: cleanEmail,
           password,
           options: {
             data: {
-              full_name: fullName.trim() || "สมาชิก FixCar",
+              full_name: displayName,
               role: selectedRole,
             },
           },
@@ -130,24 +207,14 @@ export default function AuthModal() {
         try {
           await Promise.race([signUpPromise, timeoutPromise]);
         } catch (subErr: any) {
-          console.warn("Supabase signup notice, entering role session:", subErr);
+          console.warn("Supabase signup notice, using saved local account:", subErr);
         }
 
-        loginLocally(email, fullName.trim() || email.split("@")[0], selectedRole);
+        loginLocally(cleanEmail, displayName, selectedRole);
         finishLoginRedirect(selectedRole, "สมัครสมาชิกและเข้าสู่ระบบสำเร็จ!");
       }
     } catch (err: any) {
-      if (
-        err.message === "NETWORK_TIMEOUT" ||
-        err?.message?.toLowerCase().includes("fetch") ||
-        err?.code === "email_not_confirmed" ||
-        err?.message?.toLowerCase().includes("confirm")
-      ) {
-        loginLocally(email, fullName.trim() || email.split("@")[0], selectedRole);
-        finishLoginRedirect(selectedRole, "เข้าสู่ระบบสำเร็จ!");
-      } else {
-        setErrorMsg(err.message || "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
-      }
+      setErrorMsg(err.message || "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
     } finally {
       setLoading(false);
     }
@@ -161,7 +228,7 @@ export default function AuthModal() {
       loginLocally("admin@fixcar.local", "ผู้ดูแลระบบ FixCar", "admin");
       finishLoginRedirect("admin", "เข้าสู่ระบบ Admin สำเร็จ! กำลังเปิด Admin Panel...");
     } else {
-      loginLocally("driver@fixcar.local", "น้องภูมิ (ผู้ใช้ทั่วไป)", "user");
+      loginLocally("user@fixcar.local", "น้องภูมิ (ผู้ใช้ทั่วไป)", "user");
       finishLoginRedirect("user", "เข้าสู่ระบบผู้ใช้ทั่วไปสำเร็จ!");
     }
   };
@@ -321,7 +388,7 @@ export default function AuthModal() {
                       ? "admin@fixcar.local"
                       : selectedRole === "shop_owner"
                       ? "owner@fixcar.local"
-                      : "name@example.com"
+                      : "user@fixcar.local"
                   }
                   required
                   className="w-full pl-9 pr-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#1a73e8] outline-none"
