@@ -330,22 +330,6 @@ function MapController({
   return null;
 }
 
-// พิกัดสะพานลอยคนเดินข้ามถนนสถลมาร์ค หน้า ม.อุบลฯ (ใช้เป็นทางลัดสำหรับโหมดเดินเท้า)
-const UBU_FOOTBRIDGES = [
-  {
-    id: "ubu-gate1-overpass",
-    label: "สะพานลอยหน้าประตู 1 ม.อุบลฯ",
-    east: [15.11805, 104.89948] as [number, number],
-    west: [15.11798, 104.89862] as [number, number],
-  },
-  {
-    id: "ubu-market-overpass",
-    label: "สะพานลอยหน้า ม.อุบลฯ",
-    east: [15.11458, 104.90032] as [number, number],
-    west: [15.11450, 104.89945] as [number, number],
-  },
-];
-
 function approxDistMeters(a: [number, number], b: [number, number]): number {
   const R = 6371000;
   const dLat = ((b[0] - a[0]) * Math.PI) / 180;
@@ -356,27 +340,12 @@ function approxDistMeters(a: [number, number], b: [number, number]): number {
   return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
 }
 
-function createFootbridgeMarkerIcon(label: string) {
+// ไอคอนป้ายเวลาบนเส้นทาง (รถยนต์ / มอเตอร์ไซค์)
+function createRouteEtaIcon(text: string, mode: "moto" | "car" = "car") {
+  const icon = mode === "moto" ? "🛵" : "🚗";
   return L.divIcon({
     html: `
-      <div class="px-2.5 py-1 bg-emerald-600 text-white text-[10px] font-black rounded-full shadow-lg border-2 border-white flex items-center gap-1 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
-        <span>🌉</span>
-        <span>${label}</span>
-      </div>
-    `,
-    className: "ubu-footbridge-pill",
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-  });
-}
-
-// ไอคอนป้ายเวลาบนเส้นทาง (สไตล์ [ 🚶 03 Mins ... ] ใน Google Maps Redesign)
-function createRouteEtaIcon(text: string, mode: "walk" | "moto" | "car" = "car") {
-  const icon = mode === "walk" ? "🚶" : mode === "moto" ? "🛵" : "🚗";
-  const pillBg = mode === "walk" ? "bg-emerald-600 shadow-[0_4px_16px_rgba(5,150,105,0.45)]" : "bg-[#1a73e8] shadow-[0_4px_16px_rgba(26,115,232,0.45)]";
-  return L.divIcon({
-    html: `
-      <div class="px-3 py-1 ${pillBg} text-white text-[11px] font-black rounded-full border-2 border-white flex items-center gap-1.5 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap animate-bounce" style="animation-duration: 3s;">
+      <div class="px-3 py-1 bg-[#1a73e8] shadow-[0_4px_16px_rgba(26,115,232,0.45)] text-white text-[11px] font-black rounded-full border-2 border-white flex items-center gap-1.5 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap animate-bounce" style="animation-duration: 3s;">
         <span class="text-xs">${icon}</span>
         <span>${text}</span>
         <span class="w-1.5 h-1.5 rounded-full bg-white opacity-80 animate-ping"></span>
@@ -404,23 +373,18 @@ export default function Map({
   onSelectShop: (shop: ShopItem) => void;
   isRadarMode?: boolean;
   markerStyle?: "pokemon" | "grab";
-  transportMode?: "walk" | "moto" | "car";
+  transportMode?: "moto" | "car";
   onRouteCalculated?: (distanceMeters: number, durationSeconds: number) => void;
 }) {
-  // เก็บพิกัดเส้นทางถนนจริง / ทางเดินเท้า + ทางลัดสะพานลอยหน้า ม.อุบลฯ
+  // เก็บพิกัดเส้นทางตามแนวถนนจริง (OSRM Driving Routing)
   const [routePoints, setRoutePoints] = useState<[number, number][]>([]);
   const [etaSummary, setEtaSummary] = useState<string>("");
-  const [usedFootbridge, setUsedFootbridge] = useState<{
-    label: string;
-    midpoint: [number, number];
-  } | null>(null);
 
-  // ดึงเส้นทางตามแนวถนนจริง (Driving) หรือกราฟทางเดินเท้าจริงพร้อมทางลัดสะพานลอย (Walking)
+  // ดึงเส้นทางตามแนวถนนจริงจาก OSRM สำหรับรถยนต์และรถจักรยานยนต์
   useEffect(() => {
     if (!selectedShop) {
       setRoutePoints([]);
       setEtaSummary("");
-      setUsedFootbridge(null);
       return;
     }
 
@@ -428,129 +392,39 @@ export default function Map({
     const start: [number, number] = [userLocation[0], userLocation[1]];
     const dest: [number, number] = [selectedShop.latitude, selectedShop.longitude];
 
-    async function fetchSegment(
-      from: [number, number],
-      to: [number, number],
-      isWalking: boolean
-    ): Promise<{ points: [number, number][]; distance: number; duration: number } | null> {
-      const endpoint = isWalking
-        ? `https://routing.openstreetmap.de/routed-foot/route/v1/driving/${from[1]},${from[0]};${to[1]},${to[0]}?overview=full&geometries=geojson`
-        : `https://router.project-osrm.org/route/v1/driving/${from[1]},${from[0]};${to[1]},${to[0]}?overview=full&geometries=geojson`;
+    async function fetchRealRoadRoute() {
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 6500);
-        const res = await fetch(endpoint, { signal: controller.signal });
+        const url = `https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${dest[1]},${dest[0]}?overview=full&geometries=geojson`;
+        const res = await fetch(url, { signal: controller.signal });
         clearTimeout(timer);
         const data = await res.json();
-        if (data.code === "Ok" && data.routes && data.routes.length > 0) {
-          const r = data.routes[0];
-          return {
-            points: r.geometry.coordinates.map((c: [number, number]) => [c[1], c[0]]),
-            distance: r.distance,
-            duration: r.duration,
-          };
-        }
-      } catch (err) {
-        console.warn("Routing segment fallback notice:", err);
-      }
-      return null;
-    }
 
-    async function fetchRealRoadRoute() {
-      // กรณีโหมดเดินเท้า (Walking): ใช้กราฟทางเดินเท้าจริง + ตรวจทางลัดสะพานลอยหน้า ม.อุบลฯ
-      if (transportMode === "walk") {
-        const directWalk = await fetchSegment(start, dest, true);
-
-        // ตรวจสอบว่าจุดเริ่มต้นและปลายทางอยู่คนละฝั่งถนนสถลมาร์คในโซนหน้า ม.อุบลฯ หรือไม่
-        const highwayDividerLng = 104.89915;
-        const inUbuCorridor =
-          start[0] >= 15.104 && start[0] <= 15.136 && dest[0] >= 15.104 && dest[0] <= 15.136;
-        const crossesHighway =
-          (start[1] >= highwayDividerLng && dest[1] < highwayDividerLng) ||
-          (start[1] < highwayDividerLng && dest[1] >= highwayDividerLng);
-
-        let bestPoints = directWalk?.points || [];
-        let bestDist = directWalk?.distance ?? Infinity;
-        let bridgeMeta: { label: string; midpoint: [number, number] } | null = null;
-
-        if (inUbuCorridor && crossesHighway) {
-          // เลือกสะพานลอยที่ใกล้จุดกึ่งกลางระหว่างผู้ใช้กับร้านมากที่สุด
-          const startOnEast = start[1] >= highwayDividerLng;
-          const rankedBridges = [...UBU_FOOTBRIDGES].sort((a, b) => {
-            const aCost =
-              approxDistMeters(start, startOnEast ? a.east : a.west) +
-              approxDistMeters(startOnEast ? a.west : a.east, dest);
-            const bCost =
-              approxDistMeters(start, startOnEast ? b.east : b.west) +
-              approxDistMeters(startOnEast ? b.west : b.east, dest);
-            return aCost - bCost;
-          });
-
-          const chosen = rankedBridges[0];
-          const entry = startOnEast ? chosen.east : chosen.west;
-          const exit = startOnEast ? chosen.west : chosen.east;
-
-          const [leg1, leg2] = await Promise.all([
-            fetchSegment(start, entry, true),
-            fetchSegment(exit, dest, true),
-          ]);
-
-          const bridgeSpanMeters = approxDistMeters(entry, exit) + 25; // รวมระยะขึ้น-ลงบันไดสะพานลอย
-          const leg1Pts = leg1?.points || [start, entry];
-          const leg2Pts = leg2?.points || [exit, dest];
-          const leg1Dist = leg1?.distance ?? approxDistMeters(start, entry);
-          const leg2Dist = leg2?.distance ?? approxDistMeters(exit, dest);
-          const totalBridgeDist = leg1Dist + bridgeSpanMeters + leg2Dist;
-
-          // ถ.สถลมาร์ค หน้า ม.อุบลฯ เป็นถนน 4 เลนมีเกาะกลาง คนเดินเท้าต้องใช้สะพานลอยข้ามฝั่ง
-          if (totalBridgeDist <= bestDist + 650) {
-            bestPoints = [...leg1Pts, entry, exit, ...leg2Pts];
-            bestDist = totalBridgeDist;
-            bridgeMeta = {
-              label: chosen.label,
-              midpoint: [(entry[0] + exit[0]) / 2, (entry[1] + exit[1]) / 2],
-            };
-          }
-        }
-
-        if (bestPoints.length >= 2 && isMounted) {
-          // ความเร็วเดินเท้าเฉลี่ย ~4.5 กม./ชม. (~75 เมตร/นาที)
-          const walkDurationSec = Math.max(60, Math.round((bestDist / 1.25)));
-          const mins = Math.max(1, Math.round(walkDurationSec / 60));
-          const km = (bestDist / 1000).toFixed(1);
-          setRoutePoints(bestPoints);
-          setUsedFootbridge(bridgeMeta);
-          setEtaSummary(
-            `${mins < 10 ? "0" + mins : mins} นาที (${km} กม.)${bridgeMeta ? " • ข้ามสะพานลอย" : ""}`
+        if (data.code === "Ok" && data.routes && data.routes.length > 0 && isMounted) {
+          const route = data.routes[0];
+          const points: [number, number][] = route.geometry.coordinates.map(
+            (c: [number, number]) => [c[1], c[0]]
           );
-          if (onRouteCalculated) {
-            onRouteCalculated(bestDist, walkDurationSec);
-          }
-          return;
-        }
-      } else {
-        // โหมดรถยนต์ / มอเตอร์ไซค์: ใช้เส้นทางถนนจริงจาก OSRM Driving
-        setUsedFootbridge(null);
-        const drivingRoute = await fetchSegment(start, dest, false);
-        if (drivingRoute && isMounted) {
-          setRoutePoints(drivingRoute.points);
-          const km = (drivingRoute.distance / 1000).toFixed(1);
-          let mins = Math.max(1, Math.round(drivingRoute.duration / 60));
+          setRoutePoints(points);
+          const km = (route.distance / 1000).toFixed(1);
+          let mins = Math.max(1, Math.round(route.duration / 60));
           if (transportMode === "moto") mins = Math.max(1, Math.round(mins * 0.75));
           setEtaSummary(`${mins < 10 ? "0" + mins : mins} นาที (${km} กม.)`);
           if (onRouteCalculated) {
-            onRouteCalculated(drivingRoute.distance, drivingRoute.duration);
+            onRouteCalculated(route.distance, route.duration);
           }
           return;
         }
+      } catch (err) {
+        console.warn("OSRM routing notice:", err);
       }
 
       // กรณีเครือข่ายขัดข้อง สำรองด้วยเส้นทางตรง
       if (isMounted) {
         const directDist = approxDistMeters(start, dest);
         setRoutePoints([start, dest]);
-        setUsedFootbridge(null);
-        setEtaSummary(`${Math.max(1, Math.round(directDist / 80))} นาที`);
+        setEtaSummary(`${Math.max(1, Math.round(directDist / 400))} นาที`);
       }
     }
 
@@ -586,13 +460,13 @@ export default function Map({
         maxZoom={20}
       />
 
-      {/* เส้นทางนำทางตามถนนจริง (สีน้ำเงิน) หรือทางเดินเท้า+สะพานลอย (สีเขียวมรกต) */}
+      {/* เส้นทางนำทางตามถนนจริง (OSRM Driving Route) */}
       {selectedShop && routePoints.length > 0 && !isRadarMode && (
         <>
           <Polyline
             positions={routePoints}
             pathOptions={{
-              color: transportMode === "walk" ? "#059669" : "#1a73e8",
+              color: "#1a73e8",
               weight: 9,
               opacity: 0.18,
               lineCap: "round",
@@ -602,7 +476,7 @@ export default function Map({
           <Polyline
             positions={routePoints}
             pathOptions={{
-              color: transportMode === "walk" ? "#6ee7b7" : "#93c5fd",
+              color: "#93c5fd",
               weight: 5,
               opacity: 0.85,
               lineCap: "round",
@@ -612,22 +486,13 @@ export default function Map({
           <Polyline
             positions={routePoints}
             pathOptions={{
-              color: transportMode === "walk" ? "#059669" : "#1a73e8",
+              color: "#1a73e8",
               weight: 4,
               opacity: 1,
-              dashArray: transportMode === "walk" ? "4, 8" : "7, 10",
+              dashArray: "7, 10",
               lineCap: "round",
             }}
           />
-
-          {/* หมุดแสดงจุดข้ามสะพานลอยหน้า ม.อุบลฯ เมื่อเดินเท้าข้ามถนนใหญ่ */}
-          {transportMode === "walk" && usedFootbridge && (
-            <Marker
-              position={usedFootbridge.midpoint}
-              icon={createFootbridgeMarkerIcon(usedFootbridge.label)}
-              interactive={false}
-            />
-          )}
 
           {/* Floating Route ETA Badge */}
           {midpoint && etaSummary && (
