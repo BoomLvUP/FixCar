@@ -435,6 +435,29 @@ export default function ShopOwnerDashboardPage() {
           </div>
         )}
 
+        {/* Owner Welcome Hero Banner */}
+        <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-block text-[10px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
+              Shop Owner Workspace
+            </span>
+            <h2 className="text-base sm:text-lg font-black">
+              สวัสดีคุณ {user.user_metadata?.full_name || user.email?.split("@")[0]} 👋
+            </h2>
+            <p className="text-xs text-amber-50">
+              จัดการเวลาทำการ รูปหน้าร้าน ตารางราคาค่าซ่อม และตอบกลับรีวิวลูกค้าของอู่คุณได้แบบเรียลไทม์
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab("add_shop")}
+            className="px-4 py-2.5 bg-white text-amber-900 hover:bg-amber-50 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 shadow-sm shrink-0 active:scale-95 transition"
+          >
+            <PlusCircle size={15} />
+            <span>ลงทะเบียนเพิ่มอู่ใหม่</span>
+          </button>
+        </div>
+
         {/* Summary KPI Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
@@ -551,8 +574,19 @@ export default function ShopOwnerDashboardPage() {
                           </span>
                         )}
                       </div>
-                      <h3 className="text-xs font-black text-slate-900 leading-snug">{shop.name}</h3>
-                      <p className="text-[11px] text-slate-500 truncate">{shop.address}</p>
+                      <div className="flex items-center gap-2.5 pt-0.5">
+                        {shop.image_url && (
+                          <img
+                            src={shop.image_url}
+                            alt={shop.name}
+                            className="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100"
+                          />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-xs font-black text-slate-900 leading-snug truncate">{shop.name}</h3>
+                          <p className="text-[11px] text-slate-500 truncate">{shop.address}</p>
+                        </div>
+                      </div>
                       <div className="flex items-center justify-between text-[10px] text-slate-500 pt-1">
                         <span>ตารางราคา: {(shop.services || []).length} รายการ</span>
                         <span>{shop.open_status}</span>

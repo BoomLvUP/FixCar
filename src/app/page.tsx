@@ -122,7 +122,31 @@ export default function HomePage() {
   const [isSOSModalOpen, setIsSOSModalOpen] = useState(false);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
-  const [savedShops, setSavedShops] = useState<string[]>([]);
+  const [savedDrawerTab, setSavedDrawerTab] = useState<"saved" | "nearby">("saved");
+  const [isNearbyStripOpen, setIsNearbyStripOpen] = useState(true);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [savedShops, setSavedShops] = useState<string[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("fixcar_saved_shop_ids");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {}
+    }
+    return [];
+  });
+
+  const handleToggleSaveShop = (shopId: string) => {
+    setSavedShops((prev) => {
+      const next = prev.includes(shopId) ? prev.filter((id) => id !== shopId) : [shopId, ...prev];
+      try {
+        localStorage.setItem("fixcar_saved_shop_ids", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
 
   // โมดอลใหม่
   const [isVoiceSearchOpen, setIsVoiceSearchOpen] = useState(false);
@@ -589,100 +613,175 @@ export default function HomePage() {
             </div>
           ) : (
             <>
-              {/* Main Search Pill Capsule */}
-              <div className="w-full max-w-2xl mx-auto bg-white/95 backdrop-blur-xl rounded-full shadow-[0_6px_25px_rgba(0,0,0,0.1)] border border-gray-100 px-3.5 py-2.5 flex items-center gap-2.5 pointer-events-auto transition-all focus-within:ring-2 focus-within:ring-[#1a73e8]/30">
-                {/* Google Pin / Location Icon */}
-                <div className="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
-                  <MapPin size={17} className="text-[#1a73e8] fill-[#1a73e8]" />
+              {/* Main Search Pill Capsule + Live Search Results Dropdown */}
+              <div className="relative w-full max-w-2xl mx-auto pointer-events-auto">
+                <div className="w-full bg-white/95 backdrop-blur-2xl rounded-full shadow-[0_8px_30px_rgba(15,23,42,0.12)] border border-slate-200/80 px-3.5 py-2.5 flex items-center gap-2.5 transition-all focus-within:ring-2 focus-within:ring-[#1a73e8]/35 focus-within:border-[#1a73e8]/40">
+                  {/* Google Pin / Location Icon */}
+                  <div className="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
+                    <MapPin size={17} className="text-[#1a73e8] fill-[#1a73e8]" />
+                  </div>
+
+                  {/* Live Search Input */}
+                  <div className="flex-1 min-w-0">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onFocus={() => setIsSearchFocused(true)}
+                      onBlur={() => setTimeout(() => setIsSearchFocused(false), 180)}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setIsSearchFocused(true);
+                      }}
+                      placeholder="ค้นหาชื่ออู่, ปะยาง, แบตเตอรี่, มอเตอร์ไซค์..."
+                      className="w-full bg-transparent text-xs font-bold text-gray-900 placeholder:text-gray-400 placeholder:font-medium outline-none"
+                    />
+                  </div>
+
+                  {/* Clear Button if text typed */}
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="p-1 text-gray-400 hover:text-gray-600 rounded-full hover:bg-slate-100"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+
+                  {/* Microphone Button (Speech / Voice AI) */}
+                  <button
+                    type="button"
+                    onClick={() => setIsVoiceSearchOpen(true)}
+                    className="p-1.5 text-[#1a73e8] hover:bg-blue-50 active:scale-95 transition rounded-full bg-blue-50/60"
+                    title="ค้นหาด้วยเสียงภาษาไทย"
+                  >
+                    <Mic size={16} />
+                  </button>
+
+                  {/* Role Portal Shortcut for Shop Owner / Admin */}
+                  {user && role === "shop_owner" && (
+                    <Link
+                      href="/owner"
+                      className="px-2.5 py-1 rounded-full bg-amber-500 hover:bg-amber-600 text-white flex items-center gap-1 text-[11px] font-black shrink-0 shadow-xs active:scale-95 transition"
+                      title="เปิดหน้าจัดการร้านสำหรับเจ้าของอู่ (/owner)"
+                    >
+                      <Wrench size={12} />
+                      <span>จัดการอู่</span>
+                    </Link>
+                  )}
+
+                  {user && role === "admin" && (
+                    <Link
+                      href="/admin"
+                      className="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 text-[11px] font-black shrink-0 shadow-xs active:scale-95 transition"
+                      title="เปิดหน้าผู้ดูแลระบบ (/admin)"
+                    >
+                      <Shield size={12} />
+                      <span>Admin Panel</span>
+                    </Link>
+                  )}
+
+                  {/* Member Profile Badge or Login Button */}
+                  {user ? (
+                    <button
+                      type="button"
+                      onClick={() => setIsMaintenanceOpen(true)}
+                      className="pl-1 pr-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200/80 text-[#1a73e8] flex items-center gap-1.5 text-[11px] font-bold shrink-0 active:scale-95 transition"
+                      title={`โปรไฟล์ (${ROLE_META[role].shortLabel}): ${user.user_metadata?.full_name || user.email}`}
+                    >
+                      <span className="w-5 h-5 rounded-full bg-gradient-to-tr from-[#1a73e8] to-indigo-600 text-white flex items-center justify-center font-black text-[10px] shrink-0">
+                        {(user.user_metadata?.full_name?.[0] || user.email?.[0] || "U").toUpperCase()}
+                      </span>
+                      <span className="max-w-[80px] truncate hidden sm:inline">
+                        {user.user_metadata?.full_name || user.email?.split("@")[0] || "สมาชิก"}
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openAuthModal()}
+                      className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-[#1a73e8] flex items-center gap-1 text-[11px] font-bold shrink-0 transition"
+                      title="เข้าสู่ระบบ (ผู้ใช้ทั่วไป / เจ้าของอู่ / แอดมิน)"
+                    >
+                      <LogIn size={13} />
+                      <span>เข้าสู่ระบบ</span>
+                    </button>
+                  )}
+
+                  {/* Quick SOS Alert Indicator */}
+                  <button
+                    type="button"
+                    onClick={() => setIsSOSModalOpen(true)}
+                    className="relative w-8 h-8 rounded-full bg-gradient-to-tr from-red-500 to-rose-600 flex items-center justify-center text-white shadow-md active:scale-90 transition font-black text-[11px] shrink-0"
+                    title="แจ้งเหตุฉุกเฉินเร่งด่วน SOS"
+                  >
+                    <span>SOS</span>
+                    <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white animate-ping" />
+                  </button>
                 </div>
 
-                {/* Live Search Input */}
-                <div className="flex-1 min-w-0">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="ค้นหาอู่ซ่อมรถ, ปะยาง, อาการเสีย..."
-                    className="w-full bg-transparent text-xs font-bold text-gray-900 placeholder:text-gray-400 placeholder:font-medium outline-none"
-                  />
-                </div>
-
-                {/* Clear Button if text typed */}
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery("")}
-                    className="p-1 text-gray-400 hover:text-gray-600 rounded-full"
-                  >
-                    <X size={14} />
-                  </button>
+                {/* Live Search Autocomplete Dropdown */}
+                {searchQuery.trim() && isSearchFocused && (
+                  <div className="absolute left-0 right-0 top-full mt-2 bg-white/98 backdrop-blur-2xl rounded-3xl shadow-[0_16px_45px_rgba(15,23,42,0.2)] border border-slate-200/90 overflow-hidden z-40 max-h-72 overflow-y-auto no-scrollbar">
+                    <div className="px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px]">
+                      <span className="font-bold text-slate-600">
+                        ผลการค้นหา &ldquo;{searchQuery}&rdquo; ({filteredShops.length} แห่ง)
+                      </span>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setIsSearchFocused(false);
+                        }}
+                        className="text-slate-400 hover:text-slate-700 font-bold"
+                      >
+                        ปิดรายการ
+                      </button>
+                    </div>
+                    {filteredShops.length === 0 ? (
+                      <div className="p-5 text-center text-xs text-slate-500">
+                        ไม่พบอู่ที่ตรงกับคำค้นหา ลองกดถาม <strong>ช่าง AI</strong> ด้านล่างเพื่อวิเคราะห์อาการเสียได้ครับ
+                      </div>
+                    ) : (
+                      filteredShops.slice(0, 6).map((shop) => (
+                        <button
+                          key={shop.id}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            handleSelectShop(shop);
+                            setIsSearchFocused(false);
+                          }}
+                          className="w-full text-left px-4 py-2.5 hover:bg-blue-50/70 border-b border-slate-100 last:border-none flex items-center justify-between gap-3 transition"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <img
+                              src={shop.image_url || "/shops/shop-1_photo1.jpg"}
+                              alt={shop.name}
+                              className="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100"
+                            />
+                            <div className="min-w-0">
+                              <p className="text-xs font-black text-slate-900 truncate">{shop.name}</p>
+                              <div className="flex items-center gap-1.5 text-[10px] mt-0.5">
+                                <span className="font-bold text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded">
+                                  {shop.category}
+                                </span>
+                                <span className="font-bold text-emerald-600">{shop.open_status}</span>
+                                <span className="text-amber-500 font-black">★ {shop.rating_avg}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="text-xs font-black text-[#1a73e8] block">
+                              {shop.dist_meters ? `${(shop.dist_meters / 1000).toFixed(1)} กม.` : "-"}
+                            </span>
+                            <span className="text-[10px] text-slate-400">กดดูร้าน</span>
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
                 )}
-
-                {/* Microphone Button (Speech / Voice AI) */}
-                <button
-                  onClick={() => setIsVoiceSearchOpen(true)}
-                  className="p-1.5 text-[#1a73e8] hover:bg-blue-50 active:scale-95 transition rounded-full bg-blue-50/50"
-                  title="ค้นหาด้วยเสียงภาษาไทย"
-                >
-                  <Mic size={17} className="animate-pulse" />
-                </button>
-
-                {/* Role Portal Shortcut for Shop Owner / Admin (แสดงชัดเจนทั้งมือถือและเดสก์ท็อป) */}
-                {user && role === "shop_owner" && (
-                  <Link
-                    href="/owner"
-                    className="px-2.5 py-1 rounded-full bg-amber-500 hover:bg-amber-600 text-white flex items-center gap-1 text-[11px] font-black shrink-0 shadow-xs active:scale-95 transition"
-                    title="เปิดหน้าจัดการร้านสำหรับเจ้าของอู่ (/owner)"
-                  >
-                    <Wrench size={12} />
-                    <span>จัดการอู่</span>
-                  </Link>
-                )}
-
-                {user && role === "admin" && (
-                  <Link
-                    href="/admin"
-                    className="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 text-[11px] font-black shrink-0 shadow-xs active:scale-95 transition"
-                    title="เปิดหน้าผู้ดูแลระบบ (/admin)"
-                  >
-                    <Shield size={12} />
-                    <span>Admin Panel</span>
-                  </Link>
-                )}
-
-                {/* Member Profile Badge or Login Button */}
-                {user ? (
-                  <button
-                    onClick={() => setIsMaintenanceOpen(true)}
-                    className="pl-1 pr-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200/80 text-[#1a73e8] flex items-center gap-1.5 text-[11px] font-bold shrink-0 active:scale-95 transition"
-                    title={`โปรไฟล์ (${ROLE_META[role].shortLabel}): ${user.user_metadata?.full_name || user.email}`}
-                  >
-                    <span className="w-5 h-5 rounded-full bg-gradient-to-tr from-[#1a73e8] to-indigo-600 text-white flex items-center justify-center font-black text-[10px] shrink-0">
-                      {(user.user_metadata?.full_name?.[0] || user.email?.[0] || "U").toUpperCase()}
-                    </span>
-                    <span className="max-w-[80px] truncate hidden sm:inline">
-                      {user.user_metadata?.full_name || user.email?.split("@")[0] || "สมาชิก"}
-                    </span>
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => openAuthModal()}
-                    className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-[#1a73e8] flex items-center gap-1 text-[11px] font-bold shrink-0 transition"
-                    title="เข้าสู่ระบบ (ผู้ใช้ทั่วไป / เจ้าของอู่ / แอดมิน)"
-                  >
-                    <LogIn size={13} />
-                    <span>เข้าสู่ระบบ</span>
-                  </button>
-                )}
-
-                {/* Profile Avatar / Quick SOS Alert Indicator */}
-                <button
-                  onClick={() => setIsSOSModalOpen(true)}
-                  className="relative w-8 h-8 rounded-full bg-gradient-to-tr from-red-500 to-rose-600 flex items-center justify-center text-white shadow-md active:scale-90 transition font-black text-[11px] shrink-0"
-                  title="แจ้งเหตุฉุกเฉินเร่งด่วน SOS"
-                >
-                  <span>SOS</span>
-                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white animate-ping" />
-                </button>
               </div>
 
               {/* Clean Horizontal Filter Bar (w-max mx-auto inside overflow-x-auto prevents left-clipping!) */}
@@ -815,16 +914,6 @@ export default function HomePage() {
                   <span>🚪</span>
                   <span>ประตู 3</span>
                 </button>
-
-                {/* 9. Game Intro Replay Button */}
-                <button
-                  onClick={() => setIsGameSplashOpen(true)}
-                  className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-amber-300 rounded-full text-xs font-black shrink-0 shadow-sm border border-slate-700 flex items-center gap-1 active:scale-95 transition"
-                  title="เปิดดูอินโทรสตาร์ทเครื่องยนต์สไตล์เกม"
-                >
-                  <span>🏎️</span>
-                  <span>Intro</span>
-                </button>
                 </div>
               </div>
             </>
@@ -889,38 +978,101 @@ export default function HomePage() {
         </div>
 
         {/* ============================================================ */}
-        {/* 4. BOTTOM FLOATING "ASK ANYTHING..." AI CAPSULE (ภาพ Screen 1) */}
+        {/* 4. BOTTOM FLOATING NEARBY CAROUSEL + "ASK AI" CAPSULE */}
         {/* ============================================================ */}
         {!selectedShop && !isArcOpen && (
-          <div className="fixed bottom-[86px] inset-x-0 z-20 flex justify-center pointer-events-none px-4 max-w-xl mx-auto animate-in slide-in-from-bottom-3 duration-200">
+          <div className="fixed bottom-[78px] inset-x-0 z-20 flex flex-col items-center gap-2 pointer-events-none px-3 max-w-2xl mx-auto animate-in slide-in-from-bottom-3 duration-200">
+            {/* Collapsible Nearby Shops Quick Strip */}
+            <div className="w-full flex flex-col items-center gap-1.5">
+              <div className="w-full flex items-center justify-between px-1 pointer-events-auto">
+                <button
+                  type="button"
+                  onClick={() => setIsNearbyStripOpen((prev) => !prev)}
+                  className="px-3 py-1 rounded-full bg-slate-900/90 hover:bg-slate-900 text-white backdrop-blur-md text-[11px] font-black shadow-md flex items-center gap-1.5 transition"
+                >
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>อู่ใกล้คุณ ({filteredShops.length} แห่ง)</span>
+                  <span className="text-[10px] text-slate-300 ml-0.5">
+                    {isNearbyStripOpen ? "ซ่อน ▾" : "แสดง ▴"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSavedDrawerTab("nearby");
+                    setIsSavedDrawerOpen(true);
+                  }}
+                  className="px-3 py-1 rounded-full bg-white/95 hover:bg-white text-[#1a73e8] border border-slate-200 text-[11px] font-black shadow-sm transition"
+                >
+                  ดูรายการทั้งหมด →
+                </button>
+              </div>
+
+              {isNearbyStripOpen && filteredShops.length > 0 && (
+                <div className="w-full overflow-x-auto no-scrollbar flex items-center gap-2.5 py-1 pointer-events-auto">
+                  {filteredShops.slice(0, 6).map((shop) => {
+                    const firstPrice = shop.services?.[0];
+                    return (
+                      <button
+                        key={shop.id}
+                        type="button"
+                        onClick={() => handleSelectShop(shop)}
+                        className="w-56 shrink-0 text-left bg-white/95 hover:bg-white backdrop-blur-xl rounded-2xl p-2.5 shadow-[0_6px_20px_rgba(15,23,42,0.12)] border border-slate-200/80 flex items-center gap-2.5 active:scale-[0.98] transition group"
+                      >
+                        <img
+                          src={shop.image_url || "/shops/shop-1_photo1.jpg"}
+                          alt={shop.name}
+                          className="w-13 h-13 rounded-xl object-cover border border-slate-100 shrink-0 bg-slate-100"
+                        />
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-center justify-between gap-1 text-[10px]">
+                            <span className="font-black text-[#1a73e8]">
+                              {shop.dist_meters ? `${(shop.dist_meters / 1000).toFixed(1)} กม.` : "ใกล้คุณ"}
+                            </span>
+                            <span className="font-black text-amber-500">★ {shop.rating_avg}</span>
+                          </div>
+                          <h4 className="text-xs font-black text-slate-900 truncate group-hover:text-[#1a73e8] transition-colors">
+                            {shop.name}
+                          </h4>
+                          <div className="flex items-center justify-between gap-1 text-[10px]">
+                            <span className="text-emerald-700 font-bold truncate">
+                              {shop.open_status || "เปิดอยู่"}
+                            </span>
+                            {firstPrice ? (
+                              <span className="text-amber-700 font-black bg-amber-50 px-1.5 py-0.2 rounded shrink-0">
+                                เริ่ม ฿{firstPrice.minPrice}
+                              </span>
+                            ) : (
+                              <span className="text-slate-400 truncate">{shop.category}</span>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* AI Prompt Capsule */}
             <div
               onClick={() => handleTriggerAI()}
-              className="w-full bg-white/95 backdrop-blur-2xl rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-gray-100 px-4 py-2.5 flex items-center justify-between gap-2.5 pointer-events-auto cursor-pointer hover:bg-white active:scale-[0.99] transition group"
+              className="w-full max-w-xl bg-white/95 backdrop-blur-2xl rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-slate-200/80 px-4 py-2 flex items-center justify-between gap-2.5 pointer-events-auto cursor-pointer hover:bg-white active:scale-[0.99] transition group"
             >
-              {/* Left: Sparkle / Ask anything Icon */}
               <div className="flex items-center gap-2.5 flex-1 min-w-0">
                 <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-500 to-blue-600 flex items-center justify-center text-white shrink-0 shadow-sm">
-                  <Sparkles size={15} className="animate-pulse" />
+                  <Sparkles size={14} className="animate-pulse" />
                 </div>
-                <span className="text-xs font-bold text-gray-500 group-hover:text-gray-900 transition-colors truncate">
-                  ถามช่าง AI ประเมินอาการเสีย (พิมพ์ที่นี่)...
+                <span className="text-xs font-bold text-slate-600 group-hover:text-slate-900 transition-colors truncate">
+                  รถมีอาการผิดปกติ? กดให้ช่าง AI วิเคราะห์สาเหตุและแนะนำอู่...
                 </span>
               </div>
 
-              {/* Right: Mic & Royal Blue Send Pill Button */}
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleTriggerAI();
-                  }}
-                  className="text-gray-400 hover:text-gray-600 p-1"
-                >
-                  <Mic size={17} />
-                </button>
-                <div className="w-8 h-8 rounded-full bg-[#1a73e8] group-hover:bg-[#1557b0] text-white flex items-center justify-center shadow-md shadow-blue-500/30 transition-transform group-hover:scale-105">
-                  <Send size={15} className="ml-0.5" />
+              <div className="flex items-center gap-1.5 shrink-0">
+                <div className="px-3 py-1 rounded-full bg-[#1a73e8] group-hover:bg-[#1557b0] text-white text-[11px] font-black flex items-center gap-1 shadow-sm transition">
+                  <span>วิเคราะห์</span>
+                  <Send size={12} />
                 </div>
               </div>
             </div>
@@ -957,6 +1109,8 @@ export default function HomePage() {
             setIsArcOpen(true);
           }}
           onOpenReviewModal={() => setIsReviewModalOpen(true)}
+          isSaved={selectedShop ? savedShops.includes(selectedShop.id) : false}
+          onToggleSave={handleToggleSaveShop}
         />
 
         {/* ============================================================ */}
@@ -983,57 +1137,131 @@ export default function HomePage() {
         />
 
         {/* ============================================================ */}
-        {/* 8. DRAWER: SAVED SHOPS (เมื่อผู้ใช้แตะแถบ Save) */}
+        {/* 8. DRAWER: SAVED SHOPS & NEARBY DIRECTORY */}
         {/* ============================================================ */}
         <Drawer.Root open={isSavedDrawerOpen} onOpenChange={setIsSavedDrawerOpen}>
           <Drawer.Portal>
-            <Drawer.Overlay className="fixed inset-0 bg-black/40 z-40 backdrop-blur-xs" />
-            <Drawer.Content className="bg-white flex flex-col rounded-t-[32px] max-h-[80vh] fixed inset-x-0 bottom-0 z-50 p-5 shadow-2xl outline-none max-w-xl w-full mx-auto">
+            <Drawer.Overlay className="fixed inset-0 bg-black/45 z-40 backdrop-blur-xs" />
+            <Drawer.Content className="bg-white flex flex-col rounded-t-[32px] max-h-[82vh] fixed inset-x-0 bottom-0 z-50 p-5 shadow-2xl outline-none max-w-xl w-full mx-auto">
               <div className="mx-auto w-12 h-1.5 rounded-full bg-gray-300 mb-3 cursor-grab" />
               <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                 <div className="flex items-center gap-2">
                   <Bookmark size={20} className="text-[#1a73e8]" />
-                  <h3 className="text-base font-bold text-gray-900">อู่และร้านที่บันทึกไว้ (Saved)</h3>
+                  <h3 className="text-base font-black text-gray-900">อู่ที่บันทึกไว้ &amp; อู่ใกล้ฉัน</h3>
                 </div>
-                <button onClick={() => setIsSavedDrawerOpen(false)} className="p-1.5 text-gray-400 hover:text-gray-600">
+                <button
+                  type="button"
+                  onClick={() => setIsSavedDrawerOpen(false)}
+                  className="p-1.5 text-gray-400 hover:text-gray-600 rounded-full hover:bg-slate-100"
+                >
                   <X size={18} />
                 </button>
               </div>
 
-              <div className="overflow-y-auto space-y-2 pt-3 flex-1 no-scrollbar">
-                {filteredShops.slice(0, 10).map((shop) => (
-                  <div
-                    key={shop.id}
-                    onClick={() => {
-                      handleSelectShop(shop);
-                      setIsSavedDrawerOpen(false);
-                    }}
-                    className="p-3 bg-slate-50 hover:bg-blue-50/60 border border-slate-200/80 rounded-2xl cursor-pointer transition flex items-center justify-between gap-3 group active:scale-[0.99]"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold px-2 py-0.5 bg-white border border-gray-200 text-gray-700 rounded-md">
-                          {shop.category}
-                        </span>
-                        <span className="text-[10px] text-emerald-600 font-bold">
-                          {shop.open_status || "เปิดอยู่"}
-                        </span>
-                      </div>
-                      <h4 className="text-xs font-bold text-gray-900 leading-tight group-hover:text-[#1a73e8] transition-colors">{shop.name}</h4>
-                      <p className="text-[11px] text-gray-500 truncate max-w-[220px]">{shop.address}</p>
-                    </div>
+              {/* Sub-tabs: Saved vs All Nearby */}
+              <div className="flex bg-slate-100 p-1 rounded-2xl mt-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSavedDrawerTab("saved")}
+                  className={`flex-1 py-2 rounded-xl text-xs font-black transition ${
+                    savedDrawerTab === "saved"
+                      ? "bg-white text-slate-900 shadow-xs"
+                      : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  ❤️ บันทึกไว้ ({savedShops.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSavedDrawerTab("nearby")}
+                  className={`flex-1 py-2 rounded-xl text-xs font-black transition ${
+                    savedDrawerTab === "nearby"
+                      ? "bg-white text-slate-900 shadow-xs"
+                      : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  📍 อู่ใกล้ฉันทั้งหมด ({filteredShops.length})
+                </button>
+              </div>
 
-                    <div className="text-right shrink-0 flex items-center gap-2">
-                      <div>
-                        <p className="text-xs font-bold text-[#1a73e8]">
-                          {shop.dist_meters ? (shop.dist_meters / 1000).toFixed(1) : "0.5"} กม.
+              <div className="overflow-y-auto space-y-2.5 pt-3 flex-1 no-scrollbar">
+                {(() => {
+                  const listToShow =
+                    savedDrawerTab === "saved"
+                      ? shops.filter((s) => savedShops.includes(s.id))
+                      : filteredShops;
+
+                  if (listToShow.length === 0) {
+                    return (
+                      <div className="py-12 px-4 text-center space-y-2 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+                        <Bookmark size={32} className="mx-auto text-slate-300" />
+                        <p className="text-xs font-black text-slate-700">
+                          {savedDrawerTab === "saved"
+                            ? "ยังไม่มีอู่ที่คุณกดบันทึกไว้"
+                            : "ไม่พบอู่ซ่อมรถตามตัวกรองที่เลือก"}
                         </p>
-                        <p className="text-[10px] text-gray-400">~{calculateETA(shop.dist_meters || 1000)} นาที</p>
+                        <p className="text-[11px] text-slate-500">
+                          {savedDrawerTab === "saved"
+                            ? "แตะเลือกร้านบนแผนที่แล้วกดปุ่ม 'บันทึก' มุมขวาบนของการ์ดร้าน เพื่อเก็บอู่ประจำไว้ติดต่อฉุกเฉิน"
+                            : "ลองล้างตัวกรองหมวดหมู่ด้านบนเพื่อดูร้านทั้งหมด"}
+                        </p>
+                        {savedDrawerTab === "saved" && (
+                          <button
+                            type="button"
+                            onClick={() => setSavedDrawerTab("nearby")}
+                            className="mt-2 px-4 py-2 bg-[#1a73e8] text-white rounded-xl text-xs font-black"
+                          >
+                            ดูรายชื่ออู่ใกล้ฉันทั้งหมด
+                          </button>
+                        )}
                       </div>
-                      <ChevronRight size={16} className="text-gray-400 group-hover:text-[#1a73e8] transition-transform" />
+                    );
+                  }
+
+                  return listToShow.map((shop) => (
+                    <div
+                      key={shop.id}
+                      onClick={() => {
+                        handleSelectShop(shop);
+                        setIsSavedDrawerOpen(false);
+                      }}
+                      className="p-3 bg-slate-50 hover:bg-blue-50/60 border border-slate-200/80 rounded-2xl cursor-pointer transition flex items-center justify-between gap-3 group active:scale-[0.99]"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={shop.image_url || "/shops/shop-1_photo1.jpg"}
+                          alt={shop.name}
+                          className="w-13 h-13 rounded-xl object-cover border border-slate-200 shrink-0 bg-white"
+                        />
+                        <div className="space-y-0.5 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[10px] font-bold px-2 py-0.5 bg-white border border-gray-200 text-gray-700 rounded-md">
+                              {shop.category}
+                            </span>
+                            <span className="text-[10px] text-emerald-600 font-bold">
+                              {shop.open_status || "เปิดอยู่"}
+                            </span>
+                            <span className="text-[10px] text-amber-500 font-black">★ {shop.rating_avg}</span>
+                          </div>
+                          <h4 className="text-xs font-black text-gray-900 leading-tight group-hover:text-[#1a73e8] transition-colors truncate">
+                            {shop.name}
+                          </h4>
+                          <p className="text-[11px] text-gray-500 truncate max-w-[230px]">{shop.address}</p>
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0 flex items-center gap-2">
+                        <div>
+                          <p className="text-xs font-black text-[#1a73e8]">
+                            {shop.dist_meters ? (shop.dist_meters / 1000).toFixed(1) : "0.5"} กม.
+                          </p>
+                          <p className="text-[10px] text-gray-400">~{calculateETA(shop.dist_meters || 1000)} นาที</p>
+                        </div>
+                        <ChevronRight size={16} className="text-gray-400 group-hover:text-[#1a73e8] transition-transform" />
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ));
+                })()}
               </div>
             </Drawer.Content>
           </Drawer.Portal>

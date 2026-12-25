@@ -40,6 +40,8 @@ interface ShopDetailSheetProps {
   roadDistanceKm?: number | null;
   onStartNavigation?: () => void;
   onOpenReviewModal?: () => void;
+  isSaved?: boolean;
+  onToggleSave?: (shopId: string) => void;
 }
 
 export default function ShopDetailSheet({
@@ -51,10 +53,11 @@ export default function ShopDetailSheet({
   roadDistanceKm,
   onStartNavigation,
   onOpenReviewModal,
+  isSaved = false,
+  onToggleSave,
 }: ShopDetailSheetProps) {
   const { user } = useAuth();
   const [activeSubTab, setActiveSubTab] = useState<"info" | "reviews" | "photos">("info");
-  const [isSaved, setIsSaved] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState<ReportReason>("ร้านปิดถาวร");
@@ -140,15 +143,17 @@ export default function ShopDetailSheet({
 
           <div className="flex items-center gap-1.5">
             <button
-              onClick={() => setIsSaved(!isSaved)}
-              className={`w-9 h-9 rounded-full shadow-md border flex items-center justify-center active:scale-95 transition ${
+              type="button"
+              onClick={() => onToggleSave && onToggleSave(shop.id)}
+              className={`px-2.5 h-9 rounded-full shadow-md border flex items-center gap-1 text-[11px] font-bold active:scale-95 transition ${
                 isSaved
                   ? "bg-rose-50 border-rose-200 text-rose-600"
                   : "bg-white/90 border-gray-200/60 text-gray-600 hover:text-rose-600"
               }`}
-              title="บันทึกร้านนี้"
+              title={isSaved ? "นำออกจากอู่ที่บันทึกไว้" : "บันทึกร้านนี้ไว้ดูภายหลัง"}
             >
-              <Bookmark size={17} className={isSaved ? "fill-rose-600 text-rose-600" : ""} />
+              <Bookmark size={15} className={isSaved ? "fill-rose-600 text-rose-600" : ""} />
+              <span className="hidden sm:inline">{isSaved ? "บันทึกแล้ว" : "บันทึก"}</span>
             </button>
           </div>
         </div>

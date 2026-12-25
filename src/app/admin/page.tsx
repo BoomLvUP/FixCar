@@ -25,6 +25,7 @@ import {
   MapPin,
   Flag,
   History,
+  Download,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { ShopItem, ShopReview } from "@/data/realShops";
@@ -196,6 +197,30 @@ export default function AdminPanelPage() {
     setEditingShop(null);
   };
 
+  const handleExportShopsCsv = () => {
+    const headers = ["ID", "Name", "Category", "Status", "Approval", "Phone", "Rating", "Latitude", "Longitude"];
+    const rows = shops.map((s) => [
+      s.id,
+      `"${(s.name || "").replace(/"/g, '""')}"`,
+      s.category,
+      s.open_status,
+      s.approval_status || "approved",
+      s.phone || "",
+      s.rating_avg,
+      s.latitude,
+      s.longitude,
+    ]);
+    const csv = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `fixcar_shops_report_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("success", "ดาวน์โหลดไฟล์รายงานข้อมูลอู่ (.CSV) สำเร็จ!");
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500 text-sm font-bold">
@@ -293,6 +318,29 @@ export default function AdminPanelPage() {
             <span>{toastMsg.text}</span>
           </div>
         )}
+
+        {/* Admin Control Center Hero Banner */}
+        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-block text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+              System Governance &amp; Moderation
+            </span>
+            <h2 className="text-base sm:text-lg font-black">
+              ศูนย์ควบคุมและตรวจสอบคุณภาพข้อมูลอู่ซ่อมรถ (Admin)
+            </h2>
+            <p className="text-xs text-slate-300">
+              อนุมัติอู่ใหม่ ตรวจสอบรายงานจากผู้ใช้ จัดการรีวิว และส่งออกรายงานข้อมูลอู่รอบ ม.อุบลฯ–วารินชำราบ
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleExportShopsCsv}
+            className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 shadow-sm shrink-0 active:scale-95 transition"
+          >
+            <Download size={15} />
+            <span>ดาวน์โหลดรายงาน (.CSV)</span>
+          </button>
+        </div>
 
         {/* KPI Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
