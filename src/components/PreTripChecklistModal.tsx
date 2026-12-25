@@ -331,12 +331,30 @@ const STORAGE_KEY = "fixcar_pretrip_progress_v2";
 function detectInitialVehicleType(): VehicleChecklistType {
   if (typeof window === "undefined") return "car";
   try {
+    const explicitType = localStorage.getItem("fixcar_active_vehicle_type");
+    if (
+      explicitType === "car" ||
+      explicitType === "moto" ||
+      explicitType === "ev" ||
+      explicitType === "pickup"
+    ) {
+      return explicitType;
+    }
+
     const raw = localStorage.getItem("fixcar_vehicle_profile");
     if (!raw) return "car";
     const profile = JSON.parse(raw);
-    const text = `${profile.brand || ""} ${profile.model || ""}`.toLowerCase();
     if (
-      /wave|pcx|click|scoopy|forza|fino|aerox|nmax|filano|vespa|msx|cbr|r15|มอเตอร์|มอไซค์|จักรยานยนต์/.test(
+      profile?.vehicleType === "car" ||
+      profile?.vehicleType === "moto" ||
+      profile?.vehicleType === "ev" ||
+      profile?.vehicleType === "pickup"
+    ) {
+      return profile.vehicleType;
+    }
+    const text = `${profile.name || ""} ${profile.brand || ""} ${profile.model || ""}`.toLowerCase();
+    if (
+      /wave|pcx|click|scoopy|forza|fino|finn|aerox|nmax|filano|vespa|msx|cbr|r15|มอเตอร์|มอไซค์|จักรยานยนต์/.test(
         text
       )
     ) {
