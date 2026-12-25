@@ -270,9 +270,11 @@ export default function AdminPanelPage() {
       <header className="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-sm shrink-0">
-              <Shield size={20} />
-            </div>
+            <img
+              src="/icons/fixcar-logo.svg"
+              alt="FixCar"
+              className="w-10 h-10 rounded-2xl shadow-sm shrink-0 border border-white/15"
+            />
             <div className="min-w-0">
               <h1 className="text-sm sm:text-base font-black text-white truncate">
                 Admin Panel — ระบบควบคุมและอนุมัติข้อมูล FixCar

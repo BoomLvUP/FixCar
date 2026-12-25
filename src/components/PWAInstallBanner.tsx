@@ -77,9 +77,11 @@ export default function PWAInstallBanner() {
     <>
       <div className="fixed top-18 inset-x-3 z-40 max-w-md mx-auto bg-slate-900/95 backdrop-blur-md text-white p-3 rounded-2xl shadow-xl border border-slate-700/80 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-3">
         <div className="flex items-center gap-2.5 flex-1 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#1a73e8] flex items-center justify-center text-white shrink-0 shadow-md">
-            <Smartphone size={20} />
-          </div>
+          <img
+            src="/icons/fixcar-logo.svg"
+            alt="FixCar"
+            className="w-9 h-9 rounded-xl shrink-0 shadow-md border border-white/15"
+          />
           <div className="min-w-0 flex-1">
             <div className="text-xs font-black truncate">ติดตั้ง FixCar บนหน้าจอโฮม</div>
             <p className="text-[10px] text-slate-300 truncate">เปิดแอปได้เร็ว ทำงานเต็มจอ และโทรฉุกเฉินได้ทันที</p>

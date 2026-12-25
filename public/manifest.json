@@ -1,21 +1,28 @@
 {
-  "name": "FixCar - ช่วยเหลือรถเสียฉุกเฉิน & อู่ใกล้คุณ",
+  "name": "FixCar — ระบบค้นหาอู่ซ่อมรถและช่วยเหลือฉุกเฉิน 24 ชม.",
   "short_name": "FixCar",
-  "description": "ค้นหาอู่ซ่อมรถ ช่างฉุกเฉิน 24 ชม. ปะยาง พ่วงแบตเตอรี่ รถสไลด์ และตรวจเช็กรถด้วย AI",
+  "description": "ระบบค้นหาอู่ซ่อมรถยนต์และรถจักรยานยนต์ วิเคราะห์อาการเสียด้วย AI และสายด่วนฉุกเฉิน 24 ชม.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1a73e8",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/icons/mechanic.svg",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "/icons/mechanic.svg",
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/fixcar-logo.svg",
+      "sizes": "any",
       "type": "image/svg+xml"
     }
   ]

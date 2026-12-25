@@ -5,128 +5,99 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { ShopItem } from "@/data/realShops";
 
-// ฟังก์ชันสร้างไอคอนเสายิม Pokémon GO แบบ 3D Hologram เพรียวบาง สวยล้ำระดับเกม AAA และไม่บังแผนที่
-function createPokemonGymSpireIcon(shop: ShopItem, isSelected: boolean) {
+// ฟังก์ชันสร้างไอคอนหมุดมาตรฐานแบบทางการ (Clean Official Vector Map Pin) แยกสีและสัญลักษณ์ตามประเภทอู่ซ่อม
+function getCategoryPinTheme(shop: ShopItem) {
   const isEV = shop.name?.toLowerCase().includes("ev") || shop.category === "EV";
   const isBattery =
-    shop.name?.includes("แบต") ||
-    shop.name?.includes("ไดนาโม") ||
-    shop.category === "แบตเตอรี่";
-  const isTire =
-    shop.name?.includes("ยาง") ||
-    shop.category === "ยาง";
+    shop.name?.includes("แบต") || shop.name?.includes("ไดนาโม") || shop.category === "แบตเตอรี่";
+  const isTire = shop.name?.includes("ยาง") || shop.category === "ยาง";
   const isMoto =
     shop.name?.includes("มอเตอร์") ||
     shop.name?.includes("มอไซค์") ||
     shop.name?.includes("จักรยานยนต์") ||
-    shop.name?.includes("สกูตเตอร์") ||
     shop.category === "จักรยานยนต์";
 
-  // โทนสียิมตามธาตุ/ประเภทช่างแบบนีออน 3 มิติ
-  let bgGradient = "from-blue-500 via-indigo-600 to-cyan-400";
-  let iconEmoji = "🔧";
-  let beamColor = "rgba(56, 189, 248, 0.9)";
-  let ringColor = "rgba(56, 189, 248, 0.7)";
-  let glowColor = "rgba(59, 130, 246, 0.5)";
-
   if (isEV) {
-    bgGradient = "from-emerald-400 via-teal-500 to-green-300";
-    iconEmoji = "⚡";
-    beamColor = "rgba(52, 211, 153, 0.9)";
-    ringColor = "rgba(52, 211, 153, 0.7)";
-    glowColor = "rgba(16, 185, 129, 0.5)";
-  } else if (isBattery) {
-    bgGradient = "from-amber-400 via-orange-500 to-yellow-300";
-    iconEmoji = "🔋";
-    beamColor = "rgba(251, 191, 36, 0.9)";
-    ringColor = "rgba(251, 191, 36, 0.7)";
-    glowColor = "rgba(245, 158, 11, 0.5)";
-  } else if (isTire) {
-    bgGradient = "from-rose-500 via-red-500 to-amber-300";
-    iconEmoji = "🛞";
-    beamColor = "rgba(244, 63, 94, 0.9)";
-    ringColor = "rgba(244, 63, 94, 0.7)";
-    glowColor = "rgba(225, 29, 72, 0.5)";
-  } else if (isMoto) {
-    bgGradient = "from-indigo-500 via-purple-600 to-pink-400";
-    iconEmoji = "🛵";
-    beamColor = "rgba(129, 140, 248, 0.9)";
-    ringColor = "rgba(129, 140, 248, 0.7)";
-    glowColor = "rgba(99, 102, 241, 0.5)";
+    return {
+      hex: "#047857",
+      ring: "rgba(4,120,87,0.28)",
+      svg: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+    };
   }
+  if (isBattery) {
+    return {
+      hex: "#b45309",
+      ring: "rgba(180,83,9,0.28)",
+      svg: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="7" y1="12" x2="11" y2="12"/><line x1="9" y1="10" x2="9" y2="14"/></svg>`,
+    };
+  }
+  if (isTire) {
+    return {
+      hex: "#be123c",
+      ring: "rgba(190,18,60,0.28)",
+      svg: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`,
+    };
+  }
+  if (isMoto) {
+    return {
+      hex: "#4338ca",
+      ring: "rgba(67,56,202,0.28)",
+      svg: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h3l2 5"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>`,
+    };
+  }
+  return {
+    hex: "#1e40af",
+    ring: "rgba(30,64,175,0.28)",
+    svg: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+  };
+}
 
-  const iconAsset = getShopIconAsset(shop.category, shop.name);
+function createOfficialShopPinIcon(shop: ShopItem, isSelected: boolean, showCompactRating: boolean) {
+  const theme = getCategoryPinTheme(shop);
 
-  // กรณีเป็นอู่ที่กำลังถูกเลือก (Active Gym Raid Mode): เสาขยายใหญ่ + วงแหวนหมุนรอบ + ลำแสงพุ่งขึ้นฟ้า
   if (isSelected) {
     const html = `
-      <div class="relative select-none cursor-pointer flex flex-col items-center -translate-x-1/2 -translate-y-full">
-        <!-- 1. ป้ายชื่อยิมลอย overhead สไตล์ Glassmorphism สีทองอร่าม -->
-        <div class="mb-2 px-3 py-1 bg-slate-950/95 backdrop-blur-md text-white rounded-full shadow-2xl border-2 border-amber-400/80 flex items-center gap-1.5 whitespace-nowrap z-30 animate-bounce" style="animation-iteration-count: 2; box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-          <span class="text-[11px] font-black">${shop.name}</span>
-          <span class="text-[10px] text-amber-300 font-bold bg-amber-500/20 px-1.5 py-0.2 rounded-md">★ ${shop.rating_avg || "4.8"}</span>
+      <div class="relative select-none cursor-pointer flex flex-col items-center -translate-x-1/2 -translate-y-full z-40">
+        <div class="mb-1.5 px-3 py-1 bg-slate-900 text-white rounded-full shadow-xl border border-white/90 flex items-center gap-1.5 whitespace-nowrap text-[11px] font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>${shop.name}</span>
+          <span class="text-amber-300 font-bold">★ ${shop.rating_avg || "4.8"}</span>
         </div>
-
-        <!-- 2. วงแหวนพลังงานโฮโลแกรมหมุน 3 มิติรอบตัวคริสตัล (PokéStop Orbital Ring) -->
-        <div class="relative flex items-center justify-center">
-          <div class="pokestop-energy-ring" style="border-color: rgba(251, 191, 36, 0.85); width: 44px; height: 44px;"></div>
-          
-          <!-- ตัวคริสตัลยอดเสายิม 3D พร้อมภาพไอคอน AI -->
-          <div class="relative w-10 h-10 rounded-xl rotate-45 border-2 border-white shadow-2xl ring-4 ring-amber-400 overflow-hidden flex items-center justify-center transition-transform scale-110 bg-white" style="box-shadow: 0 0 20px ${glowColor};">
-            <img src="${iconAsset}" alt="${shop.category}" class="w-full h-full object-cover -rotate-45 scale-125" />
-          </div>
+        <div class="relative w-10 h-10 rounded-full border-[2.5px] border-white shadow-xl flex items-center justify-center scale-105" style="background:${theme.hex}; box-shadow: 0 0 0 5px ${theme.ring}, 0 6px 16px rgba(15,23,42,0.35);">
+          ${theme.svg}
         </div>
-
-        <!-- 3. ลำแสงเลเซอร์เชื่อมต่อลงสู่พื้นดิน (Energy Laser Spire) -->
-        <div class="w-1.5 h-6 bg-gradient-to-b from-white via-amber-300 to-transparent -mt-1 shadow-lg"></div>
-
-        <!-- 4. คลื่นพลังงานที่ฐานเสาบนพื้นถนน -->
-        <div class="gym-spire-ground" style="border-color: rgba(245, 158, 11, 0.9); width: 28px; height: 14px;"></div>
+        <div class="w-2.5 h-2.5 rotate-45 -mt-1.5 border-r-2 border-b-2 border-white" style="background:${theme.hex};"></div>
       </div>
     `;
     return L.divIcon({
-      html: html,
-      className: "selected-gym-spire",
+      html,
+      className: "official-shop-pin-selected",
       iconSize: [0, 0],
       iconAnchor: [0, 0],
     });
   }
 
-  // กรณีปกติ (Slender 3D Spire: เพรียวบาง สวยหรูสไตล์ PokéStop ไม่บังถนน 100%)
   const html = `
-    <div class="relative select-none cursor-pointer group flex flex-col items-center -translate-x-1/2 -translate-y-full hover:scale-125 transition-transform duration-200">
-      <!-- 1. คริสตัลยอดเสา 3 มิติทรงเพชร (24px) พร้อมรูปภาพไอคอน 3D AI -->
-      <div class="relative flex items-center justify-center">
-        <div class="pokestop-energy-ring" style="border-color: ${ringColor};"></div>
-        
-        <div class="gym-spire-crystal relative w-[24px] h-[24px] rounded-lg border-[1.5px] border-white shadow-md overflow-hidden bg-white flex items-center justify-center" style="box-shadow: 0 4px 12px ${glowColor};">
-          <img src="${iconAsset}" alt="${shop.category}" class="w-full h-full object-cover -rotate-45 scale-125" />
-        </div>
-      </div>
-
-      <!-- 2. ก้านลำแสงเลเซอร์นีออนโปร่งแสง 1.5px (มองทะลุเห็นถนนด้านหลังได้ชัดเจน) -->
-      <div class="gym-spire-laser -mt-0.5" style="box-shadow: 0 0 6px ${beamColor};"></div>
-
-      <!-- 3. วงแหวนคลื่นพลังงานที่พื้นถนน (ขนาด 20px เล็กกะทัดรัด ไม่บดบังทางแยก) -->
-      <div class="gym-spire-ground" style="border-color: ${ringColor};"></div>
-
-      <!-- 4. ป้ายชื่อร้านลอยบนยอดเสา (แสดงเมื่อ Hover หรือสัมผัส เพื่อไม่ให้แผนที่ซ้อนทับกัน) -->
-      <div class="absolute -top-7 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none px-2.5 py-0.5 bg-slate-950/95 backdrop-blur-md text-white text-[10px] font-black rounded-full whitespace-nowrap shadow-2xl border border-amber-400/70 flex items-center gap-1.5 z-30 scale-90 group-hover:scale-100">
+    <div class="relative select-none cursor-pointer flex flex-col items-center -translate-x-1/2 -translate-y-full group hover:scale-110 transition-transform duration-150 z-10 hover:z-30">
+      <div class="absolute -top-7 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none px-2.5 py-0.5 bg-slate-900/95 text-white text-[10px] font-bold rounded-full whitespace-nowrap shadow-lg border border-white/20 flex items-center gap-1 z-30">
         <span>${shop.name}</span>
-        <span class="text-amber-300 font-bold">★${shop.rating_avg || "4.8"}</span>
+        <span class="text-amber-300">★ ${shop.rating_avg || "4.8"}</span>
       </div>
-
-      <!-- 5. ป้ายคะแนนดาวขนาดจิ๋วแนบตัวพิน ไม่บดบังทาง (Mini Star Rating) -->
-      <div class="absolute -bottom-1.5 px-1.5 py-0.2 bg-slate-900/85 backdrop-blur-xs text-[8px] font-black text-amber-300 rounded-full border border-white/20 shadow-xs flex items-center gap-0.5 pointer-events-none">
-        <span>★</span><span>${shop.rating_avg || "4.8"}</span>
+      <div class="relative w-8 h-8 rounded-full border-2 border-white shadow-[0_3px_10px_rgba(15,23,42,0.28)] flex items-center justify-center" style="background:${theme.hex};">
+        ${theme.svg}
       </div>
+      <div class="w-2 h-2 rotate-45 -mt-1 border-r-[1.5px] border-b-[1.5px] border-white" style="background:${theme.hex};"></div>
+      ${
+        showCompactRating
+          ? `<div class="mt-0.5 px-1.5 py-0.2 bg-white/95 text-[8.5px] font-bold text-slate-800 rounded-full border border-slate-200 shadow-2xs flex items-center gap-0.5 pointer-events-none"><span class="text-amber-500">★</span><span>${shop.rating_avg || "4.8"}</span></div>`
+          : ""
+      }
     </div>
   `;
 
   return L.divIcon({
-    html: html,
-    className: "pokemon-gym-spire",
+    html,
+    className: "official-shop-pin",
     iconSize: [0, 0],
     iconAnchor: [0, 0],
   });
@@ -509,16 +480,16 @@ export default function Map({
         <Popup>คุณอยู่ที่นี่</Popup>
       </Marker>
 
-      {/* หมุดเสายิม Pokémon GO / Grab Pin (เพรียวบาง ไม่บังแผนที่) */}
+      {/* หมุดร้านซ่อมมาตรฐานแบบทางการ (Official Vector Map Pins) */}
       {shops.map((shop) => (
         <Marker
           key={shop.id}
           position={[shop.latitude, shop.longitude]}
-          icon={
-            markerStyle === "pokemon"
-              ? createPokemonGymSpireIcon(shop, selectedShop?.id === shop.id)
-              : createShopPinIcon(shop, selectedShop?.id === shop.id)
-          }
+          icon={createOfficialShopPinIcon(
+            shop,
+            selectedShop?.id === shop.id,
+            markerStyle === "grab"
+          )}
           eventHandlers={{
             click: () => onSelectShop(shop),
           }}

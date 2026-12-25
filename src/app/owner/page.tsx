@@ -386,9 +386,11 @@ export default function ShopOwnerDashboardPage() {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-sm shrink-0">
-              <Wrench size={20} />
-            </div>
+            <img
+              src="/icons/fixcar-logo.svg"
+              alt="FixCar"
+              className="w-10 h-10 rounded-2xl shadow-sm shrink-0"
+            />
             <div className="min-w-0">
               <h1 className="text-sm sm:text-base font-black text-slate-900 truncate">
                 พอร์ทัลเจ้าของอู่ (Shop Owner Dashboard)
@@ -442,7 +444,7 @@ export default function ShopOwnerDashboardPage() {
               Shop Owner Workspace
             </span>
             <h2 className="text-base sm:text-lg font-black">
-              สวัสดีคุณ {user.user_metadata?.full_name || user.email?.split("@")[0]} 👋
+              ยินดีต้อนรับ คุณ {user.user_metadata?.full_name || user.email?.split("@")[0]}
             </h2>
             <p className="text-xs text-amber-50">
               จัดการเวลาทำการ รูปหน้าร้าน ตารางราคาค่าซ่อม และตอบกลับรีวิวลูกค้าของอู่คุณได้แบบเรียลไทม์

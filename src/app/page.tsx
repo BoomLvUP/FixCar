@@ -35,6 +35,9 @@ import {
   WifiOff,
   Wrench,
   Shield,
+  Store,
+  Clock,
+  Gauge,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth, ROLE_META } from "@/lib/authContext";
@@ -616,10 +619,12 @@ export default function HomePage() {
               {/* Main Search Pill Capsule + Live Search Results Dropdown */}
               <div className="relative w-full max-w-2xl mx-auto pointer-events-auto">
                 <div className="w-full bg-white/95 backdrop-blur-2xl rounded-full shadow-[0_8px_30px_rgba(15,23,42,0.12)] border border-slate-200/80 px-3.5 py-2.5 flex items-center gap-2.5 transition-all focus-within:ring-2 focus-within:ring-[#1a73e8]/35 focus-within:border-[#1a73e8]/40">
-                  {/* Google Pin / Location Icon */}
-                  <div className="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
-                    <MapPin size={17} className="text-[#1a73e8] fill-[#1a73e8]" />
-                  </div>
+                  {/* Official FixCar Brand Mark */}
+                  <img
+                    src="/icons/fixcar-logo.svg"
+                    alt="FixCar"
+                    className="w-7 h-7 rounded-xl shrink-0 shadow-xs"
+                  />
 
                   {/* Live Search Input */}
                   <div className="flex-1 min-w-0">
@@ -807,15 +812,15 @@ export default function HomePage() {
                   <span>เปิดอยู่ตอนนี้</span>
                 </button>
 
-                {/* 3. Category Chips (หมวดหมู่อู่ซ่อมรถ) */}
+                {/* 3. Category Chips (หมวดหมู่อู่ซ่อมรถ — Official Vector Icons) */}
                 {[
-                  { label: "อู่ทั้งหมด", cat: "", icon: "🏪" },
-                  { label: "อู่ซ่อมทั่วไป", cat: "เครื่องยนต์", icon: "🔧" },
-                  { label: "ปะยาง", cat: "ยาง", icon: "🛞" },
-                  { label: "เติมลมยาง", cat: "เติมลม", icon: "💨" },
-                  { label: "แบตเตอรี่", cat: "แบตเตอรี่", icon: "🔋" },
-                  { label: "ช่างมอไซค์", cat: "จักรยานยนต์", icon: "🛵" },
-                  { label: "รถยนต์ EV", cat: "EV", icon: "⚡" },
+                  { label: "อู่ทั้งหมด", cat: "", icon: <Store size={13} /> },
+                  { label: "อู่ซ่อมทั่วไป", cat: "เครื่องยนต์", icon: <Wrench size={13} /> },
+                  { label: "ปะยาง", cat: "ยาง", icon: <Disc size={13} /> },
+                  { label: "เติมลมยาง", cat: "เติมลม", icon: <Gauge size={13} /> },
+                  { label: "แบตเตอรี่", cat: "แบตเตอรี่", icon: <BatteryCharging size={13} /> },
+                  { label: "ช่างมอไซค์", cat: "จักรยานยนต์", icon: <Bike size={13} /> },
+                  { label: "รถยนต์ EV", cat: "EV", icon: <Zap size={13} /> },
                 ].map((chip) => {
                   const isSelected = selectedCategory === chip.cat;
                   return (
@@ -824,10 +829,10 @@ export default function HomePage() {
                       onClick={() => setSelectedCategory(isSelected && chip.cat !== "" ? "" : chip.cat)}
                       className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-1.5 shadow-sm active:scale-95 ${isSelected
                           ? "bg-slate-900 text-white border border-slate-900 shadow-slate-900/25"
-                          : "bg-white/95 backdrop-blur-md text-gray-700 hover:bg-slate-50 border border-gray-200/80"
+                          : "bg-white/95 backdrop-blur-md text-slate-700 hover:bg-slate-50 border border-slate-200/90"
                         }`}
                     >
-                      <span className="text-xs">{chip.icon}</span>
+                      <span className={isSelected ? "text-blue-300" : "text-[#1a73e8]"}>{chip.icon}</span>
                       <span>{chip.label}</span>
                     </button>
                   );
@@ -836,13 +841,13 @@ export default function HomePage() {
                 {/* 4. 24 Hours Toggle Filter */}
                 <button
                   onClick={() => setIs24HoursFilter((prev) => !prev)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-black shrink-0 transition-all flex items-center gap-1 shadow-sm active:scale-95 ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-black shrink-0 transition-all flex items-center gap-1.5 shadow-sm active:scale-95 ${
                     is24HoursFilter
-                      ? "bg-indigo-950 text-amber-300 border border-indigo-800 shadow-indigo-950/30"
-                      : "bg-white/95 text-slate-800 hover:bg-slate-100 border border-gray-200/80"
+                      ? "bg-slate-900 text-amber-300 border border-slate-800 shadow-slate-950/30"
+                      : "bg-white/95 text-slate-800 hover:bg-slate-100 border border-slate-200/90"
                   }`}
                 >
-                  <span>🌙</span>
+                  <Clock size={13} className={is24HoursFilter ? "text-amber-300" : "text-indigo-600"} />
                   <span>เปิด 24 ชม.</span>
                 </button>
 
@@ -878,14 +883,14 @@ export default function HomePage() {
                         .sort((a, b) => (a.dist_meters || 0) - (b.dist_meters || 0))
                     );
                   }}
-                  className={`px-3 py-1.5 rounded-full text-xs font-black shrink-0 transition active:scale-95 flex items-center gap-1 shadow-sm ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-black shrink-0 transition active:scale-95 flex items-center gap-1.5 shadow-sm ${
                     userLocation[0] === 15.1185 && userLocation[1] === 104.9020
-                      ? "bg-blue-600 text-white shadow-blue-500/25 border border-blue-600"
-                      : "bg-white/95 backdrop-blur-md text-slate-700 hover:bg-slate-50 border border-gray-200/80"
+                      ? "bg-[#1a73e8] text-white shadow-blue-500/25 border border-[#1a73e8]"
+                      : "bg-white/95 backdrop-blur-md text-slate-700 hover:bg-slate-50 border border-slate-200/90"
                   }`}
                   title="จำลองพิกัด มหาวิทยาลัยอุบลราชธานี"
                 >
-                  <span>🎓</span>
+                  <MapPin size={13} />
                   <span>ม.อุบลฯ</span>
                 </button>
 
@@ -904,14 +909,14 @@ export default function HomePage() {
                         .sort((a, b) => (a.dist_meters || 0) - (b.dist_meters || 0))
                     );
                   }}
-                  className={`px-3 py-1.5 rounded-full text-xs font-black shrink-0 transition active:scale-95 flex items-center gap-1 shadow-sm ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-black shrink-0 transition active:scale-95 flex items-center gap-1.5 shadow-sm ${
                     userLocation[0] === 15.1160 && userLocation[1] === 104.9113
-                      ? "bg-blue-600 text-white shadow-blue-500/25 border border-blue-600"
-                      : "bg-white/95 backdrop-blur-md text-slate-700 hover:bg-slate-50 border border-gray-200/80"
+                      ? "bg-[#1a73e8] text-white shadow-blue-500/25 border border-[#1a73e8]"
+                      : "bg-white/95 backdrop-blur-md text-slate-700 hover:bg-slate-50 border border-slate-200/90"
                   }`}
                   title="จำลองพิกัด ประตู 3 ม.อุบลฯ"
                 >
-                  <span>🚪</span>
+                  <Compass size={13} />
                   <span>ประตู 3</span>
                 </button>
                 </div>
@@ -963,17 +968,13 @@ export default function HomePage() {
             <Navigation size={20} className={selectedShop ? "fill-white" : "text-[#1a73e8] stroke-[2.5]"} />
           </button>
 
-          {/* Button 3: Layer Switcher (Pokémon GO Spire / Clean Google Pin) */}
+          {/* Button 3: Toggle Rating Labels on Map Pins */}
           <button
             onClick={() => setMarkerStyle((prev) => (prev === "pokemon" ? "grab" : "pokemon"))}
             className="w-11 h-11 bg-white/95 backdrop-blur-xl rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.12)] border border-gray-100 flex items-center justify-center text-gray-700 hover:bg-slate-50 active:scale-90 transition"
-            title="สลับสไตล์หมุด: เสายิม Pokémon GO 3D หรือ หมุดคลีน"
+            title="สลับการแสดงคะแนนดาวใต้หมุดแผนที่"
           >
-            {markerStyle === "pokemon" ? (
-              <span className="text-base" title="เสายิม Pokémon GO 3D">⚡</span>
-            ) : (
-              <Layers size={19} className="text-[#1a73e8]" />
-            )}
+            <Layers size={19} className={markerStyle === "grab" ? "text-[#1a73e8]" : "text-slate-600"} />
           </button>
         </div>
 
@@ -1163,24 +1164,26 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setSavedDrawerTab("saved")}
-                  className={`flex-1 py-2 rounded-xl text-xs font-black transition ${
+                  className={`flex-1 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition ${
                     savedDrawerTab === "saved"
                       ? "bg-white text-slate-900 shadow-xs"
                       : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  ❤️ บันทึกไว้ ({savedShops.length})
+                  <Bookmark size={13} className={savedDrawerTab === "saved" ? "text-rose-500 fill-rose-500" : ""} />
+                  <span>บันทึกไว้ ({savedShops.length})</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setSavedDrawerTab("nearby")}
-                  className={`flex-1 py-2 rounded-xl text-xs font-black transition ${
+                  className={`flex-1 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition ${
                     savedDrawerTab === "nearby"
                       ? "bg-white text-slate-900 shadow-xs"
                       : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  📍 อู่ใกล้ฉันทั้งหมด ({filteredShops.length})
+                  <MapPin size={13} className={savedDrawerTab === "nearby" ? "text-[#1a73e8]" : ""} />
+                  <span>อู่ใกล้ฉันทั้งหมด ({filteredShops.length})</span>
                 </button>
               </div>
 

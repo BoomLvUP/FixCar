@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a" />
+      <stop offset="55%" stop-color="#1a73e8" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" />
+  <path
+    d="M256 84C178.7 84 116 146.7 116 224c0 96.5 117.6 190.4 131.3 201a14 14 0 0 0 17.4 0C278.4 414.4 396 320.5 396 224c0-77.3-62.7-140-140-140z"
+    fill="#ffffff"
+  />
+  <circle cx="256" cy="220" r="92" fill="#1e3a8a" />
+  <path
+    d="M206 205l13-33c3-7.5 10-12 18-12h38c8 0 15 4.5 18 12l13 33h6c7.7 0 14 6.3 14 14v33c0 5.5-4.5 10-10 10h-8c-5.5 0-10-4.5-10-10v-7h-84v7c0 5.5-4.5 10-10 10h-8c-5.5 0-10-4.5-10-10v-33c0-7.7 6.3-14 14-14h6zm16.5-26l-8.5 22h84l-8.5-22c-1.2-3-4-5-7.3-5h-52.4c-3.3 0-6.1 2-7.3 5z"
+    fill="#ffffff"
+  />
+  <circle cx="209" cy="225" r="7.5" fill="#38bdf8" />
+  <circle cx="303" cy="225" r="7.5" fill="#38bdf8" />
+  <rect x="228" y="274" width="56" height="10" rx="5" fill="#f59e0b" />
+</svg>
