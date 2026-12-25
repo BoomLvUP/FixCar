@@ -300,7 +300,7 @@ export default function MaintenanceLogModal({
                   <h4 className="text-xs font-black text-gray-900 group-hover:text-indigo-600 transition-colors">
                     ตรวจรถ 5 นาที
                   </h4>
-                  <p className="text-[10px] text-gray-500 line-clamp-1">เช็กลมยาง น้ำมันเครื่อง หม้อน้ำ</p>
+                  <p className="text-[10px] text-gray-500 line-clamp-1">เก๋ง • มอเตอร์ไซค์ • รถ EV • กระบะ</p>
                 </div>
               </div>
 
@@ -319,9 +319,9 @@ export default function MaintenanceLogModal({
                 </div>
                 <div>
                   <h4 className="text-xs font-black text-gray-900 group-hover:text-amber-600 transition-colors">
-                    ราคากลางค่าซ่อม
+                    เทียบราคาค่าซ่อม
                   </h4>
-                  <p className="text-[10px] text-gray-500 line-clamp-1">ดัชนีราคามาตรฐานช่างไทย</p>
+                  <p className="text-[10px] text-gray-500 line-clamp-1">เรตราคาจริงรายอู่ รอบ ม.อุบลฯ</p>
                 </div>
               </div>
             </div>
